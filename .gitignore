@@ -1,0 +1,14 @@
+# Du lieu nang va file tam
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+*.tmp
+raw_frames/
+near_dataset/
+dataset/
+*.mp4
+!outputs/demo_near_court.mp4
