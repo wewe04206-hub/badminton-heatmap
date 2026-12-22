@@ -1,0 +1,244 @@
+{
+  "video_name": "test_kunlavut_shiyuqi_10min.mp4",
+  "court_type": "green",
+  "method": "auto_hough_bwf",
+  "num_homography_points": 4,
+  "line_match_score": 0.5705,
+  "court_dims_m": {
+    "width": 6.1,
+    "length": 13.4,
+    "near_y_min": 6.7,
+    "near_y_max": 13.4
+  },
+  "corners_px": [
+    [
+      405.05,
+      300.9
+    ],
+    [
+      863.68,
+      299.35
+    ],
+    [
+      1066.37,
+      681.01
+    ],
+    [
+      202.0,
+      682.65
+    ]
+  ],
+  "H": [
+    [
+      0.04490729602830619,
+      0.02388647981954446,
+      -25.377107750913375
+    ],
+    [
+      0.0007502285415823256,
+      0.22279274865610274,
+      -67.34115066529378
+    ],
+    [
+      3.933787280162838e-05,
+      0.007804624189049718,
+      1.0
+    ]
+  ],
+  "H_inv": [
+    [
+      22.272985203058234,
+      -6.605577334683297,
+      120.39676690635035
+    ],
+    [
+      -0.10117020172141473,
+      1.3662505339739013,
+      89.43747594460858
+    ],
+    [
+      -8.657645526446303e-05,
+      -0.010403222604781711,
+      0.29723795913286644
+    ]
+  ],
+  "bwf_checkpoint_eval": {
+    "num_points": 10,
+    "mean_error_px": 6.13,
+    "max_error_px": 8.28,
+    "mean_error_cm": 17.27,
+    "max_error_cm": 24.59,
+    "points": {
+      "far_doubles_left": {
+        "expected_m": [
+          0.46,
+          0.76
+        ],
+        "projected_px": [
+          434.24,
+          312.59
+        ],
+        "detected_px": [
+          430.88,
+          310.84
+        ],
+        "error_px": 3.79,
+        "error_cm": 12.32
+      },
+      "far_doubles_right": {
+        "expected_m": [
+          5.64,
+          0.76
+        ],
+        "projected_px": [
+          834.35,
+          311.26
+        ],
+        "detected_px": [
+          841.07,
+          309.65
+        ],
+        "error_px": 6.91,
+        "error_cm": 13.88
+      },
+      "far_short_left": {
+        "expected_m": [
+          0.46,
+          4.72
+        ],
+        "projected_px": [
+          400.91,
+          386.3
+        ],
+        "detected_px": [
+          404.23,
+          391.5
+        ],
+        "error_px": 6.17,
+        "error_cm": 24.59
+      },
+      "far_short_center": {
+        "expected_m": [
+          3.05,
+          4.72
+        ],
+        "projected_px": [
+          634.0,
+          385.59
+        ],
+        "detected_px": [
+          634.0,
+          390.5
+        ],
+        "error_px": 4.91,
+        "error_cm": 22.4
+      },
+      "far_short_right": {
+        "expected_m": [
+          5.64,
+          4.72
+        ],
+        "projected_px": [
+          867.52,
+          384.89
+        ],
+        "detected_px": [
+          863.01,
+          389.5
+        ],
+        "error_px": 6.45,
+        "error_cm": 22.21
+      },
+      "near_short_left": {
+        "expected_m": [
+          0.46,
+          8.68
+        ],
+        "projected_px": [
+          354.31,
+          489.37
+        ],
+        "detected_px": [
+          359.12,
+          495.5
+        ],
+        "error_px": 7.79,
+        "error_cm": 20.72
+      },
+      "near_short_center": {
+        "expected_m": [
+          3.05,
+          8.68
+        ],
+        "projected_px": [
+          633.81,
+          488.63
+        ],
+        "detected_px": [
+          634.0,
+          494.07
+        ],
+        "error_px": 5.44,
+        "error_cm": 17.27
+      },
+      "near_short_right": {
+        "expected_m": [
+          5.64,
+          8.68
+        ],
+        "projected_px": [
+          913.93,
+          487.9
+        ],
+        "detected_px": [
+          908.93,
+          494.5
+        ],
+        "error_px": 8.28,
+        "error_cm": 22.11
+      },
+      "near_doubles_left": {
+        "expected_m": [
+          0.46,
+          12.64
+        ],
+        "projected_px": [
+          284.53,
+          643.69
+        ],
+        "detected_px": [
+          290.35,
+          647.06
+        ],
+        "error_px": 6.72,
+        "error_cm": 8.8
+      },
+      "near_doubles_right": {
+        "expected_m": [
+          5.64,
+          12.64
+        ],
+        "projected_px": [
+          983.47,
+          642.27
+        ],
+        "detected_px": [
+          980.48,
+          646.04
+        ],
+        "error_px": 4.82,
+        "error_cm": 8.44
+      }
+    }
+  },
+  "validation": {
+    "status": "WARNING",
+    "is_convex": true,
+    "det_2x2": 0.0099871,
+    "cond_number": 10875.82,
+    "near_mean_error_cm": 15.47,
+    "warnings": [
+      "Sai so TB nua san gan cao (15.47 cm > 12 cm)."
+    ]
+  }
+}

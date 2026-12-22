@@ -1,0 +1,244 @@
+{
+  "video_name": "train_korea.mp4",
+  "court_type": "green",
+  "method": "auto_hough_bwf",
+  "num_homography_points": 4,
+  "line_match_score": 0.5102,
+  "court_dims_m": {
+    "width": 6.1,
+    "length": 13.4,
+    "near_y_min": 6.7,
+    "near_y_max": 13.4
+  },
+  "corners_px": [
+    [
+      380.07,
+      317.08
+    ],
+    [
+      912.39,
+      317.5
+    ],
+    [
+      1025.08,
+      645.12
+    ],
+    [
+      260.34,
+      645.12
+    ]
+  ],
+  "H": [
+    [
+      0.019748827077786232,
+      0.007208274583784719,
+      -9.791591883512055
+    ],
+    [
+      -8.13942408830514e-05,
+      0.10129535926122045,
+      -32.087498565441905
+    ],
+    [
+      -6.074197253744226e-06,
+      0.002297380439514552,
+      1.0
+    ]
+  ],
+  "H_inv": [
+    [
+      50.668199790073665,
+      -8.599452068046864,
+      220.1874279196124
+    ],
+    [
+      0.0799921227842876,
+      5.700299586595772,
+      183.69160502768042
+    ],
+    [
+      0.00012399630181716056,
+      -0.013147991537753447,
+      0.5793279615763524
+    ]
+  ],
+  "bwf_checkpoint_eval": {
+    "num_points": 10,
+    "mean_error_px": 3.42,
+    "max_error_px": 11.75,
+    "mean_error_cm": 14.18,
+    "max_error_cm": 43.65,
+    "points": {
+      "far_doubles_left": {
+        "expected_m": [
+          0.46,
+          0.76
+        ],
+        "projected_px": [
+          416.16,
+          330.28
+        ],
+        "detected_px": [
+          416.38,
+          327.95
+        ],
+        "error_px": 2.35,
+        "error_cm": 13.29
+      },
+      "far_doubles_right": {
+        "expected_m": [
+          5.64,
+          0.76
+        ],
+        "projected_px": [
+          876.12,
+          330.64
+        ],
+        "detected_px": [
+          876.13,
+          331.5
+        ],
+        "error_px": 0.86,
+        "error_cm": 4.9
+      },
+      "far_short_left": {
+        "expected_m": [
+          0.46,
+          4.72
+        ],
+        "projected_px": [
+          392.22,
+          407.16
+        ],
+        "detected_px": [
+          394.01,
+          412.5
+        ],
+        "error_px": 5.63,
+        "error_cm": 25.08
+      },
+      "far_short_center": {
+        "expected_m": [
+          3.05,
+          4.72
+        ],
+        "projected_px": [
+          645.49,
+          407.31
+        ],
+        "detected_px": [
+          646.0,
+          412.03
+        ],
+        "error_px": 4.75,
+        "error_cm": 21.99
+      },
+      "far_short_right": {
+        "expected_m": [
+          5.64,
+          4.72
+        ],
+        "projected_px": [
+          898.45,
+          407.45
+        ],
+        "detected_px": [
+          897.08,
+          412.91
+        ],
+        "error_px": 5.63,
+        "error_cm": 25.59
+      },
+      "near_short_left": {
+        "expected_m": [
+          0.46,
+          8.68
+        ],
+        "projected_px": [
+          362.92,
+          501.24
+        ],
+        "detected_px": [
+          364.52,
+          502.18
+        ],
+        "error_px": 1.86,
+        "error_cm": 3.96
+      },
+      "near_short_center": {
+        "expected_m": [
+          3.05,
+          8.68
+        ],
+        "projected_px": [
+          644.53,
+          501.34
+        ],
+        "detected_px": [
+          646.0,
+          513.0
+        ],
+        "error_px": 11.75,
+        "error_cm": 43.65
+      },
+      "near_short_right": {
+        "expected_m": [
+          5.64,
+          8.68
+        ],
+        "projected_px": [
+          925.76,
+          501.44
+        ],
+        "detected_px": [
+          924.97,
+          502.09
+        ],
+        "error_px": 1.03,
+        "error_cm": 2.65
+      },
+      "near_doubles_left": {
+        "expected_m": [
+          0.46,
+          12.64
+        ],
+        "projected_px": [
+          326.23,
+          619.03
+        ],
+        "detected_px": [
+          326.03,
+          618.92
+        ],
+        "error_px": 0.23,
+        "error_cm": 0.39
+      },
+      "near_doubles_right": {
+        "expected_m": [
+          5.64,
+          12.64
+        ],
+        "projected_px": [
+          959.94,
+          619.07
+        ],
+        "detected_px": [
+          959.97,
+          618.97
+        ],
+        "error_px": 0.1,
+        "error_cm": 0.3
+      }
+    }
+  },
+  "validation": {
+    "status": "WARNING",
+    "is_convex": true,
+    "det_2x2": 0.00200105,
+    "cond_number": 9714.35,
+    "near_mean_error_cm": 10.19,
+    "warnings": [
+      "Co diem lech lon (max=43.65 cm > 35 cm)."
+    ]
+  }
+}
