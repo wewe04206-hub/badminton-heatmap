@@ -1,0 +1,313 @@
+{
+  "model": "NearFootSEResNet",
+  "norm_type": "gn",
+  "pretrained": false,
+  "hard_aug": true,
+  "params": 505017,
+  "epochs": 40,
+  "best_epoch": 27,
+  "overfit_gap_final": 0.01193,
+  "overfit_gap_best": 0.00454,
+  "device": "cpu",
+  "val_hylo_blue": {
+    "label_source_breakdown": {
+      "auto_twofeet_midpoint": 81
+    },
+    "bbox_baseline": {
+      "n": 81,
+      "mae_crop_px": 7.2,
+      "mean_frame_px": 9.37,
+      "median_frame_px": 8.36,
+      "p90_frame_px": 13.4,
+      "mean_cm": 30.46,
+      "median_cm": 28.1,
+      "p90_cm": 44.83,
+      "pck_10cm": 1.2,
+      "pck_20cm": 22.2,
+      "pct_le_10px": 63.0,
+      "pct_le_20px": 97.5
+    },
+    "cnn_no_tta": {
+      "n": 81,
+      "mae_crop_px": 2.39,
+      "mean_frame_px": 3.07,
+      "median_frame_px": 2.64,
+      "p90_frame_px": 4.8,
+      "mean_cm": 7.72,
+      "median_cm": 5.96,
+      "p90_cm": 14.83,
+      "pck_10cm": 75.3,
+      "pck_20cm": 95.1,
+      "pct_le_10px": 97.5,
+      "pct_le_20px": 100.0
+    },
+    "cnn_flip_tta": {
+      "n": 81,
+      "mae_crop_px": 2.39,
+      "mean_frame_px": 3.08,
+      "median_frame_px": 2.66,
+      "p90_frame_px": 4.95,
+      "mean_cm": 7.67,
+      "median_cm": 5.98,
+      "p90_cm": 14.6,
+      "pck_10cm": 76.5,
+      "pck_20cm": 95.1,
+      "pct_le_10px": 97.5,
+      "pct_le_20px": 100.0
+    }
+  },
+  "test_paris": {
+    "label_source_breakdown": {
+      "auto_twofeet_midpoint": 64
+    },
+    "bbox_baseline": {
+      "n": 64,
+      "mae_crop_px": 7.41,
+      "mean_frame_px": 12.21,
+      "median_frame_px": 11.38,
+      "p90_frame_px": 20.19,
+      "mean_cm": 24.68,
+      "median_cm": 23.97,
+      "p90_cm": 36.33,
+      "pck_10cm": 1.6,
+      "pck_20cm": 42.2,
+      "pct_le_10px": 39.1,
+      "pct_le_20px": 87.5
+    },
+    "cnn_no_tta": {
+      "n": 64,
+      "mae_crop_px": 2.61,
+      "mean_frame_px": 4.25,
+      "median_frame_px": 3.37,
+      "p90_frame_px": 8.94,
+      "mean_cm": 6.7,
+      "median_cm": 4.99,
+      "p90_cm": 13.48,
+      "pck_10cm": 73.4,
+      "pck_20cm": 100.0,
+      "pct_le_10px": 95.3,
+      "pct_le_20px": 100.0
+    },
+    "cnn_flip_tta": {
+      "n": 64,
+      "mae_crop_px": 2.56,
+      "mean_frame_px": 4.18,
+      "median_frame_px": 3.37,
+      "p90_frame_px": 8.86,
+      "mean_cm": 6.6,
+      "median_cm": 4.58,
+      "p90_cm": 13.52,
+      "pck_10cm": 75.0,
+      "pck_20cm": 100.0,
+      "pct_le_10px": 96.9,
+      "pct_le_20px": 100.0
+    }
+  },
+  "note_label_source": "Nhan tham chieu tu dong theo trung diem 2 ban chan (auto_twofeet_midpoint; ho tro thay bang manual_verified qua --verified-csv). Tap Test khong duoc dung de chon checkpoint.",
+  "ablation_norm": {
+    "groupnorm": {
+      "norm_type": "gn",
+      "epochs": 40,
+      "best_epoch": 27,
+      "params": 505017,
+      "overfit_gap_final": 0.01193,
+      "overfit_gap_best": 0.00454,
+      "val_hylo_blue": {
+        "label_source_breakdown": {
+          "auto_twofeet_midpoint": 81
+        },
+        "bbox_baseline": {
+          "n": 81,
+          "mae_crop_px": 7.2,
+          "mean_frame_px": 9.37,
+          "median_frame_px": 8.36,
+          "p90_frame_px": 13.4,
+          "mean_cm": 30.46,
+          "median_cm": 28.1,
+          "p90_cm": 44.83,
+          "pck_10cm": 1.2,
+          "pck_20cm": 22.2,
+          "pct_le_10px": 63.0,
+          "pct_le_20px": 97.5
+        },
+        "cnn_no_tta": {
+          "n": 81,
+          "mae_crop_px": 2.39,
+          "mean_frame_px": 3.07,
+          "median_frame_px": 2.64,
+          "p90_frame_px": 4.8,
+          "mean_cm": 7.72,
+          "median_cm": 5.96,
+          "p90_cm": 14.83,
+          "pck_10cm": 75.3,
+          "pck_20cm": 95.1,
+          "pct_le_10px": 97.5,
+          "pct_le_20px": 100.0
+        },
+        "cnn_flip_tta": {
+          "n": 81,
+          "mae_crop_px": 2.39,
+          "mean_frame_px": 3.08,
+          "median_frame_px": 2.66,
+          "p90_frame_px": 4.95,
+          "mean_cm": 7.67,
+          "median_cm": 5.98,
+          "p90_cm": 14.6,
+          "pck_10cm": 76.5,
+          "pck_20cm": 95.1,
+          "pct_le_10px": 97.5,
+          "pct_le_20px": 100.0
+        }
+      },
+      "test_paris": {
+        "label_source_breakdown": {
+          "auto_twofeet_midpoint": 64
+        },
+        "bbox_baseline": {
+          "n": 64,
+          "mae_crop_px": 7.41,
+          "mean_frame_px": 12.21,
+          "median_frame_px": 11.38,
+          "p90_frame_px": 20.19,
+          "mean_cm": 24.68,
+          "median_cm": 23.97,
+          "p90_cm": 36.33,
+          "pck_10cm": 1.6,
+          "pck_20cm": 42.2,
+          "pct_le_10px": 39.1,
+          "pct_le_20px": 87.5
+        },
+        "cnn_no_tta": {
+          "n": 64,
+          "mae_crop_px": 2.61,
+          "mean_frame_px": 4.25,
+          "median_frame_px": 3.37,
+          "p90_frame_px": 8.94,
+          "mean_cm": 6.7,
+          "median_cm": 4.99,
+          "p90_cm": 13.48,
+          "pck_10cm": 73.4,
+          "pck_20cm": 100.0,
+          "pct_le_10px": 95.3,
+          "pct_le_20px": 100.0
+        },
+        "cnn_flip_tta": {
+          "n": 64,
+          "mae_crop_px": 2.56,
+          "mean_frame_px": 4.18,
+          "median_frame_px": 3.37,
+          "p90_frame_px": 8.86,
+          "mean_cm": 6.6,
+          "median_cm": 4.58,
+          "p90_cm": 13.52,
+          "pck_10cm": 75.0,
+          "pck_20cm": 100.0,
+          "pct_le_10px": 96.9,
+          "pct_le_20px": 100.0
+        }
+      }
+    },
+    "batchnorm": {
+      "norm_type": "bn",
+      "epochs": 40,
+      "best_epoch": 29,
+      "params": 505017,
+      "overfit_gap_final": 0.00984,
+      "overfit_gap_best": 0.00513,
+      "val_hylo_blue": {
+        "label_source_breakdown": {
+          "auto_twofeet_midpoint": 81
+        },
+        "bbox_baseline": {
+          "n": 81,
+          "mae_crop_px": 7.2,
+          "mean_frame_px": 9.37,
+          "median_frame_px": 8.36,
+          "p90_frame_px": 13.4,
+          "mean_cm": 30.46,
+          "median_cm": 28.1,
+          "p90_cm": 44.83,
+          "pck_10cm": 1.2,
+          "pck_20cm": 22.2,
+          "pct_le_10px": 63.0,
+          "pct_le_20px": 97.5
+        },
+        "cnn_no_tta": {
+          "n": 81,
+          "mae_crop_px": 2.34,
+          "mean_frame_px": 3.02,
+          "median_frame_px": 2.33,
+          "p90_frame_px": 5.49,
+          "mean_cm": 7.09,
+          "median_cm": 5.51,
+          "p90_cm": 14.42,
+          "pck_10cm": 81.5,
+          "pck_20cm": 95.1,
+          "pct_le_10px": 98.8,
+          "pct_le_20px": 100.0
+        },
+        "cnn_flip_tta": {
+          "n": 81,
+          "mae_crop_px": 2.26,
+          "mean_frame_px": 2.93,
+          "median_frame_px": 2.3,
+          "p90_frame_px": 5.18,
+          "mean_cm": 6.98,
+          "median_cm": 5.22,
+          "p90_cm": 13.59,
+          "pck_10cm": 81.5,
+          "pck_20cm": 95.1,
+          "pct_le_10px": 98.8,
+          "pct_le_20px": 100.0
+        }
+      },
+      "test_paris": {
+        "label_source_breakdown": {
+          "auto_twofeet_midpoint": 64
+        },
+        "bbox_baseline": {
+          "n": 64,
+          "mae_crop_px": 7.41,
+          "mean_frame_px": 12.21,
+          "median_frame_px": 11.38,
+          "p90_frame_px": 20.19,
+          "mean_cm": 24.68,
+          "median_cm": 23.97,
+          "p90_cm": 36.33,
+          "pck_10cm": 1.6,
+          "pck_20cm": 42.2,
+          "pct_le_10px": 39.1,
+          "pct_le_20px": 87.5
+        },
+        "cnn_no_tta": {
+          "n": 64,
+          "mae_crop_px": 2.54,
+          "mean_frame_px": 4.22,
+          "median_frame_px": 3.74,
+          "p90_frame_px": 7.83,
+          "mean_cm": 7.12,
+          "median_cm": 6.29,
+          "p90_cm": 12.87,
+          "pck_10cm": 71.9,
+          "pck_20cm": 100.0,
+          "pct_le_10px": 95.3,
+          "pct_le_20px": 100.0
+        },
+        "cnn_flip_tta": {
+          "n": 64,
+          "mae_crop_px": 2.55,
+          "mean_frame_px": 4.21,
+          "median_frame_px": 3.59,
+          "p90_frame_px": 7.86,
+          "mean_cm": 6.89,
+          "median_cm": 6.14,
+          "p90_cm": 13.71,
+          "pck_10cm": 76.6,
+          "pck_20cm": 100.0,
+          "pct_le_10px": 95.3,
+          "pct_le_20px": 100.0
+        }
+      }
+    }
+  }
+}
