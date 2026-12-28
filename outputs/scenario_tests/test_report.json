@@ -1,0 +1,171 @@
+{
+  "tests": [
+    {
+      "scenario": "unit_guards_and_occlusion",
+      "status": "PASS",
+      "kalman_outlier_innov_m": 4.729,
+      "short_occlusion_interpolated": 2,
+      "long_occlusion_kept_lost": 6,
+      "active_plus_lost_matches_span": true,
+      "lost_excluded_from_zones": true,
+      "synthetic_jump_frames_detected": 2,
+      "elapsed_ms": 15.9,
+      "error": null
+    },
+    {
+      "scenario": "camera_angle_change",
+      "status": "PASS",
+      "courts": {
+        "japan": {
+          "court_type": "green",
+          "method": "manual_args",
+          "mean_px": 4.37,
+          "mean_cm": 15.97,
+          "near_mean_cm": 8.13,
+          "status": "WARNING"
+        },
+        "korea": {
+          "court_type": "green",
+          "method": "auto_hough_bwf",
+          "mean_px": 3.42,
+          "mean_cm": 14.18,
+          "near_mean_cm": 10.19,
+          "status": "WARNING"
+        },
+        "china": {
+          "court_type": "green",
+          "method": "auto_hough_bwf+multipoint",
+          "mean_px": 2.23,
+          "mean_cm": 12.04,
+          "near_mean_cm": 2.3,
+          "status": "WARNING"
+        },
+        "hylo_blue": {
+          "court_type": "blue",
+          "method": "auto_hough_bwf+multipoint",
+          "mean_px": 5.29,
+          "mean_cm": 25.58,
+          "near_mean_cm": 20.18,
+          "status": "WARNING"
+        },
+        "paris": {
+          "court_type": "green",
+          "method": "auto_hough_bwf",
+          "mean_px": 6.13,
+          "mean_cm": 17.27,
+          "near_mean_cm": 15.47,
+          "status": "WARNING"
+        }
+      },
+      "elapsed_ms": 4.6,
+      "error": null
+    },
+    {
+      "scenario": "court_color_change_hylo_blue",
+      "status": "PASS",
+      "reference_label_source": {
+        "auto_twofeet_midpoint": 81
+      },
+      "cnn_flip_tta": {
+        "n": 81,
+        "mae_crop_px": 2.39,
+        "mean_frame_px": 3.08,
+        "median_frame_px": 2.66,
+        "p90_frame_px": 4.95,
+        "mean_cm": 7.67,
+        "median_cm": 5.98,
+        "p90_cm": 14.6,
+        "pck_10cm": 76.5,
+        "pck_20cm": 95.1,
+        "pct_le_10px": 97.5,
+        "pct_le_20px": 100.0
+      },
+      "bbox_baseline": {
+        "n": 81,
+        "mae_crop_px": 7.2,
+        "mean_frame_px": 9.37,
+        "median_frame_px": 8.36,
+        "p90_frame_px": 13.4,
+        "mean_cm": 30.46,
+        "median_cm": 28.1,
+        "p90_cm": 44.83,
+        "pck_10cm": 1.2,
+        "pck_20cm": 22.2,
+        "pct_le_10px": 63.0,
+        "pct_le_20px": 97.5
+      },
+      "elapsed_ms": 0.0,
+      "error": null
+    },
+    {
+      "scenario": "standing_still",
+      "status": "PASS",
+      "count": 351,
+      "sample_time_sec": "0.2",
+      "sample_pos_m": [
+        "3.84",
+        "10.772"
+      ],
+      "elapsed_ms": 0.0,
+      "error": null
+    },
+    {
+      "scenario": "running",
+      "status": "PASS",
+      "count": 290,
+      "sample_time_sec": "9.0",
+      "sample_pos_m": [
+        "2.659",
+        "12.308"
+      ],
+      "elapsed_ms": 0.0,
+      "error": null
+    },
+    {
+      "scenario": "lunging",
+      "status": "PASS",
+      "count": 198,
+      "sample_time_sec": "6.6",
+      "sample_pos_m": [
+        "3.738",
+        "10.155"
+      ],
+      "elapsed_ms": 0.0,
+      "error": null
+    },
+    {
+      "scenario": "jumping_real",
+      "status": "PASS",
+      "count": 98,
+      "sample_time_sec": "6.2",
+      "sample_pos_m": [
+        "3.815",
+        "10.202"
+      ],
+      "elapsed_ms": 0.0,
+      "error": null
+    },
+    {
+      "scenario": "full_10min_video",
+      "status": "PASS",
+      "valid_points": 2923,
+      "coverage_pct": 97.4,
+      "active_time_sec": 584.6,
+      "lost_time_sec": 15.6,
+      "total_distance_m": 952.15,
+      "max_speed_mps_filtered": 5.27,
+      "runtime_sec": 606.49,
+      "missing_files": [],
+      "elapsed_ms": 60.1,
+      "error": null
+    },
+    {
+      "scenario": "desktop_gui_smoke",
+      "status": "PASS",
+      "exported_files_count": 17,
+      "elapsed_ms": 3795.7,
+      "error": null
+    }
+  ],
+  "overall_status": "PASS"
+}

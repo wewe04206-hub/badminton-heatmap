@@ -1,0 +1,211 @@
+{
+  "video_name": "test_kunlavut_shiyuqi_10min.mp4",
+  "court_config": "court_paris.json",
+  "homography_validation": {
+    "status": "WARNING",
+    "is_convex": true,
+    "det_2x2": 0.0099871,
+    "cond_number": 10875.82,
+    "near_mean_error_cm": 15.47,
+    "warnings": [
+      "Sai so TB nua san gan cao (15.47 cm > 12 cm)."
+    ]
+  },
+  "duration_analyzed_sec": 600.0,
+  "sample_fps": 5.0,
+  "total_sampled_frames": 3001,
+  "valid_points": 2923,
+  "predicted_count": 2866,
+  "airborne_count": 98,
+  "interpolated_count": 57,
+  "lost_count": 78,
+  "valid_rate_pct": 97.4,
+  "coverage_pct": 97.4,
+  "analyzed_span_sec": 600.2,
+  "active_time_sec": 584.6,
+  "lost_time_sec": 15.6,
+  "reject_counts": {
+    "camera_cut": 0,
+    "no_player": 88,
+    "multi_blob": 21,
+    "out_of_near_court": 10,
+    "outlier": 16
+  },
+  "postprocess": {
+    "kalman_2d": true,
+    "airborne_frames_flagged": 98,
+    "short_gaps_interpolated": 57
+  },
+  "model_params": 505017,
+  "total_distance_m": 952.15,
+  "mean_speed_mps": 1.64,
+  "p95_speed_mps": 3.81,
+  "max_speed_mps_filtered": 5.27,
+  "mean_position_m": [
+    2.996,
+    10.692
+  ],
+  "top_zone": {
+    "row": 1,
+    "col": 1,
+    "zone": "Giữa sân - Giữa",
+    "count": 1735,
+    "pct": 59.36,
+    "seconds": 347.0
+  },
+  "zone_3x3": [
+    {
+      "row": 0,
+      "col": 0,
+      "zone": "Trên (gần lưới) - Trái",
+      "count": 21,
+      "pct": 0.72,
+      "seconds": 4.2
+    },
+    {
+      "row": 0,
+      "col": 1,
+      "zone": "Trên (gần lưới) - Giữa",
+      "count": 23,
+      "pct": 0.79,
+      "seconds": 4.6
+    },
+    {
+      "row": 0,
+      "col": 2,
+      "zone": "Trên (gần lưới) - Phải",
+      "count": 15,
+      "pct": 0.51,
+      "seconds": 3.0
+    },
+    {
+      "row": 1,
+      "col": 0,
+      "zone": "Giữa sân - Trái",
+      "count": 312,
+      "pct": 10.67,
+      "seconds": 62.4
+    },
+    {
+      "row": 1,
+      "col": 1,
+      "zone": "Giữa sân - Giữa",
+      "count": 1735,
+      "pct": 59.36,
+      "seconds": 347.0
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "zone": "Giữa sân - Phải",
+      "count": 133,
+      "pct": 4.55,
+      "seconds": 26.6
+    },
+    {
+      "row": 2,
+      "col": 0,
+      "zone": "Cuối sân - Trái",
+      "count": 154,
+      "pct": 5.27,
+      "seconds": 30.8
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "zone": "Cuối sân - Giữa",
+      "count": 408,
+      "pct": 13.96,
+      "seconds": 81.6
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "zone": "Cuối sân - Phải",
+      "count": 122,
+      "pct": 4.17,
+      "seconds": 24.4
+    }
+  ],
+  "intervals_2min": [
+    {
+      "label": "0–2 phút",
+      "t_start_sec": 0,
+      "t_end_sec": 120,
+      "valid_points": 575,
+      "active_time_sec": 115.0,
+      "lost_time_sec": 5.0,
+      "coverage_pct": 95.8,
+      "mean_pos_m": [
+        3.11,
+        10.62
+      ]
+    },
+    {
+      "label": "2–4 phút",
+      "t_start_sec": 120,
+      "t_end_sec": 240,
+      "valid_points": 588,
+      "active_time_sec": 117.6,
+      "lost_time_sec": 2.4,
+      "coverage_pct": 98.0,
+      "mean_pos_m": [
+        2.98,
+        10.67
+      ]
+    },
+    {
+      "label": "4–6 phút",
+      "t_start_sec": 240,
+      "t_end_sec": 360,
+      "valid_points": 594,
+      "active_time_sec": 118.8,
+      "lost_time_sec": 1.2,
+      "coverage_pct": 99.0,
+      "mean_pos_m": [
+        2.79,
+        10.68
+      ]
+    },
+    {
+      "label": "6–8 phút",
+      "t_start_sec": 360,
+      "t_end_sec": 480,
+      "valid_points": 565,
+      "active_time_sec": 113.0,
+      "lost_time_sec": 7.0,
+      "coverage_pct": 94.2,
+      "mean_pos_m": [
+        2.92,
+        10.62
+      ]
+    },
+    {
+      "label": "8–10 phút",
+      "t_start_sec": 480,
+      "t_end_sec": 600,
+      "valid_points": 600,
+      "active_time_sec": 120.0,
+      "lost_time_sec": 0.0,
+      "coverage_pct": 100.0,
+      "mean_pos_m": [
+        3.18,
+        10.86
+      ]
+    },
+    {
+      "label": "10–12 phút",
+      "t_start_sec": 600,
+      "t_end_sec": 720,
+      "valid_points": 1,
+      "active_time_sec": 0.2,
+      "lost_time_sec": 0.0,
+      "coverage_pct": 100.0,
+      "mean_pos_m": [
+        3.24,
+        11.97
+      ]
+    }
+  ],
+  "runtime_sec": 606.49
+}
