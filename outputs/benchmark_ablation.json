@@ -1,0 +1,123 @@
+{
+  "latency_benchmark": {
+    "video_name": "test_kunlavut_shiyuqi_10min.mp4",
+    "court_config": "court_paris.json",
+    "bench_duration_sec": 60.0,
+    "sample_fps": 5.0,
+    "sampled_frames": 300,
+    "cnn_detected_frames": 278,
+    "wall_time_sec": 40.61,
+    "stages_ms": {
+      "video_read": {
+        "n": 300,
+        "mean_ms": 37.909,
+        "median_ms": 33.671,
+        "p95_ms": 67.275
+      },
+      "fg_lab_roi": {
+        "n": 300,
+        "mean_ms": 45.18,
+        "median_ms": 44.598,
+        "p95_ms": 57.255
+      },
+      "cnn_flip_tta": {
+        "n": 278,
+        "mean_ms": 54.465,
+        "median_ms": 51.52,
+        "p95_ms": 71.184
+      },
+      "homography_kalman": {
+        "n": 278,
+        "mean_ms": 1.506,
+        "median_ms": 1.576,
+        "p95_ms": 2.028
+      },
+      "total_per_sample": {
+        "n": 300,
+        "mean_ms": 134.955,
+        "median_ms": 131.303,
+        "p95_ms": 178.972
+      }
+    },
+    "compute_fps": 7.41,
+    "effective_wall_fps": 7.39,
+    "peak_python_heap_mb": 20.44,
+    "peak_process_rss_mb": 409.08,
+    "environment": {
+      "platform": "Windows-11-10.0.26300-SP0",
+      "processor": "Intel64 Family 6 Model 142 Stepping 11, GenuineIntel",
+      "python": "3.12.10",
+      "torch": "2.16.0+cpu",
+      "cuda": false,
+      "device": "cpu",
+      "cpu_count": 8
+    }
+  },
+  "postprocess_ablation_10min": {
+    "source_csv": "near_positions_10min.csv",
+    "target_duration_sec": 600.0,
+    "raw_cnn_homography": {
+      "total_sampled_frames": 3000,
+      "valid_points": 2879,
+      "floor_contact_points": 2879,
+      "outliers_filtered": 0,
+      "airborne_count": 0,
+      "airborne_events_count": 0,
+      "uncertain_count": 0,
+      "interpolated_count": 0,
+      "sharp_turn_gaps_skipped": 0,
+      "total_distance_m": 910.51,
+      "mean_speed_mps": 1.63,
+      "p95_speed_mps": 3.99,
+      "max_speed_mps_filtered": 5.51,
+      "active_time_sec": 575.8,
+      "lost_time_sec": 24.2,
+      "floor_heatmap_time_sec": 575.8,
+      "analyzed_span_sec": 600.0,
+      "coverage_pct": 95.97,
+      "floor_coverage_pct": 95.97
+    },
+    "cnn_kalman_2d": {
+      "total_sampled_frames": 3000,
+      "valid_points": 2826,
+      "floor_contact_points": 2826,
+      "outliers_filtered": 53,
+      "airborne_count": 0,
+      "airborne_events_count": 0,
+      "uncertain_count": 0,
+      "interpolated_count": 0,
+      "sharp_turn_gaps_skipped": 0,
+      "total_distance_m": 873.41,
+      "mean_speed_mps": 1.6,
+      "p95_speed_mps": 3.72,
+      "max_speed_mps_filtered": 4.66,
+      "active_time_sec": 565.2,
+      "lost_time_sec": 34.8,
+      "floor_heatmap_time_sec": 565.2,
+      "analyzed_span_sec": 600.0,
+      "coverage_pct": 94.2,
+      "floor_coverage_pct": 94.2
+    },
+    "full_pipeline": {
+      "total_sampled_frames": 3000,
+      "valid_points": 2869,
+      "floor_contact_points": 2587,
+      "outliers_filtered": 53,
+      "airborne_count": 282,
+      "airborne_events_count": 175,
+      "uncertain_count": 4,
+      "interpolated_count": 47,
+      "sharp_turn_gaps_skipped": 8,
+      "total_distance_m": 893.63,
+      "mean_speed_mps": 1.59,
+      "p95_speed_mps": 3.54,
+      "max_speed_mps_filtered": 5.8,
+      "active_time_sec": 573.8,
+      "lost_time_sec": 26.2,
+      "floor_heatmap_time_sec": 517.4,
+      "analyzed_span_sec": 600.0,
+      "coverage_pct": 95.63,
+      "floor_coverage_pct": 86.23
+    }
+  }
+}

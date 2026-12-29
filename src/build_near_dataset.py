@@ -48,13 +48,30 @@ def extract_foreground_mask(
     bg_bgr: np.ndarray,
     near_poly_px: np.ndarray,
 ) -> np.ndarray:
-    """Tru nen trung vi theo khong gian mau Lab ket hop khu bong do va loc da giac san gan."""
-    h, w = frame_bgr.shape[:2]
-    poly_mask = np.zeros((h, w), dtype=np.uint8)
-    cv2.fillPoly(poly_mask, [near_poly_px.astype(np.int32)], 255)
+    """Tru nen trung vi theo khong gian mau Lab ket hop khu bong do va loc da giac san gan.
 
-    f_lab = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2LAB).astype(np.float32)
-    b_lab = cv2.cvtColor(bg_bgr, cv2.COLOR_BGR2LAB).astype(np.float32)
+    Chi chuyen doi BGR->Lab ben trong hop gioi han cua da giac san gan (+8 px dem hinh thai hoc)
+    de tang toc ~2x tren CPU ma van giu ket qua tuong duong ben trong nua san gan.
+    """
+    h, w = frame_bgr.shape[:2]
+    poly_i32 = near_poly_px.astype(np.int32)
+    px, py, pw, ph = cv2.boundingRect(poly_i32)
+    pad = 8
+    x0 = max(0, px - pad)
+    y0 = max(0, py - pad)
+    x1 = min(w, px + pw + pad)
+    y1 = min(h, py + ph + pad)
+
+    full_mask = np.zeros((h, w), dtype=np.uint8)
+    if x1 <= x0 or y1 <= y0:
+        return full_mask
+
+    poly_local = poly_i32 - np.array([x0, y0], dtype=np.int32)
+    poly_roi = np.zeros((y1 - y0, x1 - x0), dtype=np.uint8)
+    cv2.fillPoly(poly_roi, [poly_local], 255)
+
+    f_lab = cv2.cvtColor(frame_bgr[y0:y1, x0:x1], cv2.COLOR_BGR2LAB).astype(np.float32)
+    b_lab = cv2.cvtColor(bg_bgr[y0:y1, x0:x1], cv2.COLOR_BGR2LAB).astype(np.float32)
 
     dl = f_lab[:, :, 0] - b_lab[:, :, 0]
     da = f_lab[:, :, 1] - b_lab[:, :, 1]
@@ -65,12 +82,13 @@ def extract_foreground_mask(
     # Nguong chinh + khu bong do (vung chi toi di nhe, sac do khong doi)
     fg = (color_dist > 22.0) | (np.abs(dl) > 34.0)
     shadow = (dl < -4.0) & (dl > -58.0) & (chroma_diff < 11.5)
-    mask = (fg & (~shadow)).astype(np.uint8) * 255
-    mask = cv2.bitwise_and(mask, poly_mask)
+    mask_roi = (fg & (~shadow)).astype(np.uint8) * 255
+    mask_roi = cv2.bitwise_and(mask_roi, poly_roi)
 
-    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
-    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
-    return mask
+    mask_roi = cv2.morphologyEx(mask_roi, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+    mask_roi = cv2.morphologyEx(mask_roi, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    full_mask[y0:y1, x0:x1] = mask_roi
+    return full_mask
 
 
 def find_near_player_blob(

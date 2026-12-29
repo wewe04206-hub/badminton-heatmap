@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import platform
 import subprocess
 import threading
 import time
@@ -27,6 +28,7 @@ from typing import Callable
 import cv2
 import matplotlib
 matplotlib.use("Agg")
+from matplotlib.backends.backend_pdf import PdfPages
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Rectangle
@@ -51,15 +53,17 @@ from court_homography import (
     SHORT_SERVICE_OFFSET,
     SINGLES_INSET,
     compute_median_background,
+    detect_camera_shift,
     get_near_court_polygon_px,
     load_court_config,
     project_points,
     read_image,
     save_image,
 )
-from foot_model import NearFootSEResNet, build_5ch_input, predict_with_flip_tta
+from foot_model import NearFootSEResNet, build_5ch_input, predict_with_flip_tta_with_conf
 from tracker_analytics import (
     NearCourtKalman2D,
+    classify_uncertain_frames,
     compute_timestamp_analytics,
     detect_airborne_frames,
     interpolate_short_gaps,
@@ -115,7 +119,14 @@ def _build_reference_cmap() -> LinearSegmentedColormap:
     )
 
 
-def _compute_fine_kde(xs_m: np.ndarray, ys_m: np.ndarray, res: int = 200, sigma_m: float = 0.11, gamma: float = 0.42) -> np.ndarray:
+def _compute_fine_kde(
+    xs_m: np.ndarray,
+    ys_m: np.ndarray,
+    weights: np.ndarray | None = None,
+    res: int = 200,
+    sigma_m: float = 0.11,
+    gamma: float = 0.42,
+) -> np.ndarray:
     gw = int(round(COURT_W * res))
     gh = int(round(HALF_L * res))
     hist = np.zeros((gh, gw), dtype=np.float64)
@@ -123,7 +134,8 @@ def _compute_fine_kde(xs_m: np.ndarray, ys_m: np.ndarray, res: int = 200, sigma_
         return hist
     gx = np.clip((xs_m * res).astype(int), 0, gw - 1)
     gy = np.clip(((ys_m - HALF_L) * res).astype(int), 0, gh - 1)
-    np.add.at(hist, (gy, gx), 1.0)
+    w_arr = np.ones(len(xs_m), dtype=np.float64) if weights is None else np.asarray(weights, dtype=np.float64)
+    np.add.at(hist, (gy, gx), w_arr)
     density = gaussian_filter(hist, sigma=sigma_m * res)
     dmax = float(density.max()) if density.max() > 0 else 1.0
     return np.power(np.clip(density / dmax, 0.0, 1.0), gamma)
@@ -133,12 +145,13 @@ def render_pure_bwf_heatmap(
     xs_m: np.ndarray,
     ys_m: np.ndarray,
     out_path: Path,
+    weights: np.ndarray | None = None,
     sigma_m: float = 0.11,
     gamma: float = 0.42,
     cutoff: float = 0.11,
 ) -> None:
     cmap = _build_reference_cmap()
-    norm_d = _compute_fine_kde(xs_m, ys_m, res=200, sigma_m=sigma_m, gamma=gamma)
+    norm_d = _compute_fine_kde(xs_m, ys_m, weights=weights, res=200, sigma_m=sigma_m, gamma=gamma)
     masked_d = np.ma.masked_where(norm_d < cutoff, norm_d)
 
     fig, ax = plt.subplots(figsize=(5.6, 6.0), dpi=180)
@@ -261,11 +274,12 @@ def render_heatmap_panel(
     zone_table: list[dict],
     stats: dict,
     out_path: Path,
-    title: str = "Bản đồ nhiệt & Thống kê 3×3 VĐV sân gần (10 phút)",
+    weights: np.ndarray | None = None,
+    title: str = "Bản đồ nhiệt & Thống kê 3×3 VĐV sân gần (tiếp xúc mặt sân)",
 ) -> None:
     plt.rcParams["font.family"] = "Segoe UI"
     cmap = _build_reference_cmap()
-    norm_d = _compute_fine_kde(xs_m, ys_m, res=200, sigma_m=0.11, gamma=0.42)
+    norm_d = _compute_fine_kde(xs_m, ys_m, weights=weights, res=200, sigma_m=0.11, gamma=0.42)
     masked_d = np.ma.masked_where(norm_d < 0.11, norm_d)
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 6.2), dpi=160, gridspec_kw={"width_ratios": [1.15, 1.0]})
@@ -350,11 +364,12 @@ def render_heatmap_panel(
     fig.text(
         0.5,
         0.02,
-        f"Hợp lệ: {stats['valid_points']:,} (dự đoán {stats['predicted_count']:,} · nội suy {stats['interpolated_count']:,} · bật nhảy {stats['airborne_count']:,}) | "
-        f"Hoạt động: {stats['active_time_sec']:.1f}s | Mất dấu: {stats['lost_time_sec']:.1f}s (bao phủ {stats['coverage_pct']:.1f}%)",
+        f"Tiếp đất: {stats.get('ground_contact_count', stats['predicted_count']):,} · Nội suy: {stats['interpolated_count']:,} · "
+        f"Bật nhảy (loại khỏi sàn): {stats['airborne_count']:,} ({stats.get('airborne_events_count', 0)} lần) | "
+        f"Hoạt động: {stats['active_time_sec']:.1f}s + Mất dấu: {stats['lost_time_sec']:.1f}s = {stats['analyzed_span_sec']:.1f}s",
         ha="center",
         color="#94a3b8",
-        fontsize=8.5,
+        fontsize=8.3,
     )
     fig.tight_layout(rect=[0.0, 0.045, 1.0, 0.93])
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -362,36 +377,54 @@ def render_heatmap_panel(
     plt.close(fig)
 
 
-def render_2min_interval_heatmaps(timeline: list[dict], out_path: Path) -> None:
-    """Ve 5 o heatmap theo tung khoang 2 phut (0-2, 2-4, 4-6, 6-8, 8-10 phut)."""
+def _is_floor_row(row: dict) -> bool:
+    cs = row.get("contact_state", "")
+    if cs:
+        return cs in ("ground_contact", "interpolated")
+    return row.get("status", "") in ("predicted", "interpolated")
+
+
+def render_2min_interval_heatmaps(
+    timeline: list[dict],
+    out_path: Path,
+    intervals_2min: list[dict] | None = None,
+    target_duration_sec: float | None = None,
+) -> None:
+    """Ve dung so o heatmap theo tung khoang 2 phut (600s -> chinh xac 5 o: 0-2..8-10 phut)."""
     plt.rcParams["font.family"] = "Segoe UI"
     cmap = _build_reference_cmap()
-    t_max = max((float(r["time_sec"]) for r in timeline), default=600.0)
-    num_bins = min(5, max(1, int(np.ceil((t_max + 1e-6) / 120.0))))
+    if intervals_2min:
+        num_bins = len(intervals_2min)
+    else:
+        span = float(target_duration_sec) if target_duration_sec is not None else max((float(r["time_sec"]) for r in timeline), default=600.0)
+        num_bins = max(1, int(np.ceil(span / 120.0 - 1e-9)))
 
-    fig, axes = plt.subplots(1, num_bins, figsize=(3.2 * num_bins, 4.0), dpi=160)
+    fig, axes = plt.subplots(1, num_bins, figsize=(3.2 * num_bins, 4.05), dpi=160)
     if num_bins == 1:
         axes = [axes]
     fig.patch.set_facecolor("#0f172a")
 
     for bi, ax in enumerate(axes):
-        t0, t1 = bi * 120.0, (bi + 1) * 120.0
-        sub = [
-            r for r in timeline
-            if t0 <= float(r["time_sec"]) < t1 and (r["status"].startswith("predicted") or r["status"] == "interpolated")
-        ]
-        lost_sub = [
-            r for r in timeline
-            if t0 <= float(r["time_sec"]) < t1 and not (r["status"].startswith("predicted") or r["status"] == "interpolated")
-        ]
-        act_s = sum(float(r["dt_sec"]) for r in sub)
-        lost_s = sum(float(r["dt_sec"]) for r in lost_sub)
+        if intervals_2min:
+            meta = intervals_2min[bi]
+            t0, t1 = float(meta["t_start_sec"]), float(meta["t_end_sec"])
+            act_s = float(meta["active_time_sec"])
+            lost_s = float(meta["lost_time_sec"])
+            lbl = meta["label"]
+        else:
+            t0, t1 = bi * 120.0, (bi + 1) * 120.0
+            act_s = sum(float(r.get("dt_sec", 0.0)) for r in timeline if t0 <= float(r["time_sec"]) < t1 and r.get("contact_state", "") in ("ground_contact", "interpolated", "airborne"))
+            lost_s = sum(float(r.get("dt_sec", 0.0)) for r in timeline if t0 <= float(r["time_sec"]) < t1 and r.get("contact_state", "") in ("lost", "uncertain"))
+            lbl = f"{bi * 2}–{(bi + 1) * 2} phút"
+
+        sub = [r for r in timeline if t0 <= float(r["time_sec"]) < t1 and _is_floor_row(r)]
 
         ax.set_facecolor("#427952")
         if sub:
             xs = np.array([float(r["x_m"]) for r in sub], dtype=np.float64)
             ys = np.array([float(r["y_m"]) for r in sub], dtype=np.float64)
-            nd = _compute_fine_kde(xs, ys, res=120, sigma_m=0.14, gamma=0.45)
+            ws = np.array([float(r.get("dt_sec", 0.2)) for r in sub], dtype=np.float64)
+            nd = _compute_fine_kde(xs, ys, weights=ws, res=120, sigma_m=0.14, gamma=0.45)
             masked = np.ma.masked_where(nd < 0.11, nd)
             ax.imshow(
                 masked,
@@ -416,14 +449,14 @@ def render_2min_interval_heatmaps(timeline: list[dict], out_path: Path) -> None:
         for sp in ax.spines.values():
             sp.set_color("#334155")
         ax.set_title(
-            f"{bi * 2}–{(bi + 1) * 2} phút\n({len(sub)} mẫu · {act_s:.0f}s / mất {lost_s:.0f}s)",
+            f"{lbl}\n({len(sub)} tiếp đất · {act_s:.1f}s / mất {lost_s:.1f}s)",
             color="#f8fafc",
-            fontsize=9.5,
+            fontsize=9.2,
             fontweight="bold",
             pad=6,
         )
 
-    fig.suptitle("Bản đồ nhiệt vùng hoạt động theo từng khoảng 2 phút (nửa sân gần)", color="#f8fafc", fontsize=12.5, fontweight="bold", y=0.99)
+    fig.suptitle(f"Bản đồ nhiệt vùng hoạt động theo từng khoảng 2 phút ({num_bins} khoảng, tiếp xúc mặt sân)", color="#f8fafc", fontsize=12.0, fontweight="bold", y=0.99)
     fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.92])
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, facecolor=fig.get_facecolor())
@@ -431,51 +464,49 @@ def render_2min_interval_heatmaps(timeline: list[dict], out_path: Path) -> None:
 
 
 def render_trajectory_map(timeline: list[dict], out_path: Path) -> None:
-    """Ve ban do quy dao di chuyen tren mat san BWF (to mau theo thoi gian, danh dau noi suy & bat nhay)."""
+    """Ve ban do quy dao di chuyen tren mat san BWF (to mau theo thoi gian, phan biet noi suy/bat nhay/khong chac)."""
     plt.rcParams["font.family"] = "Segoe UI"
     fig, ax = plt.subplots(figsize=(6.8, 6.8), dpi=160)
     fig.patch.set_facecolor("#0f172a")
     ax.set_facecolor("#427952")
 
-    # Ve doan noi lien tuc giua cac diem hop le lien tiep (khong noi qua khoang mat dau dai)
-    seg_x, seg_y, seg_t = [], [], []
+    seg_x, seg_y = [], []
     prev_i = -10
     for i, r in enumerate(timeline):
-        if r["status"].startswith("predicted") or r["status"] == "interpolated":
+        cs = r.get("contact_state", "")
+        if cs in ("ground_contact", "interpolated", "airborne") and r.get("x_m", "") != "":
             if prev_i == i - 1:
                 seg_x.append(float(r["x_m"]))
                 seg_y.append(float(r["y_m"]))
-                seg_t.append(float(r["time_sec"]))
             else:
                 if len(seg_x) >= 2:
                     ax.plot(seg_x, seg_y, color="#e2e8f0", lw=0.85, alpha=0.45, zorder=3)
-                seg_x, seg_y, seg_t = [float(r["x_m"])], [float(r["y_m"])], [float(r["time_sec"])]
+                seg_x, seg_y = [float(r["x_m"])], [float(r["y_m"])]
             prev_i = i
         else:
             if len(seg_x) >= 2:
                 ax.plot(seg_x, seg_y, color="#e2e8f0", lw=0.85, alpha=0.45, zorder=3)
-            seg_x, seg_y, seg_t = [], [], []
+            seg_x, seg_y = [], []
     if len(seg_x) >= 2:
         ax.plot(seg_x, seg_y, color="#e2e8f0", lw=0.85, alpha=0.45, zorder=3)
 
-    pred_rows = [r for r in timeline if r["status"] == "predicted"]
-    interp_rows = [r for r in timeline if r["status"] == "interpolated"]
-    air_rows = [r for r in timeline if r["status"] == "predicted_airborne"]
+    pred_rows = [r for r in timeline if r.get("contact_state", "") == "ground_contact" and r.get("x_m", "") != ""]
+    interp_rows = [r for r in timeline if r.get("contact_state", "") == "interpolated" and r.get("x_m", "") != ""]
+    air_rows = [r for r in timeline if r.get("contact_state", "") == "airborne" and r.get("x_m", "") != ""]
+    unc_rows = [r for r in timeline if r.get("contact_state", "") == "uncertain" and r.get("x_m", "") != ""]
 
     sc = None
     if pred_rows:
         px = np.array([float(r["x_m"]) for r in pred_rows])
         py = np.array([float(r["y_m"]) for r in pred_rows])
         pt = np.array([float(r["time_sec"]) for r in pred_rows]) / 60.0
-        sc = ax.scatter(px, py, c=pt, cmap="turbo", s=10, alpha=0.68, zorder=4, label=f"Dự đoán ({len(pred_rows):,})")
+        sc = ax.scatter(px, py, c=pt, cmap="turbo", s=10, alpha=0.68, zorder=4, label=f"Tiếp đất ({len(pred_rows):,})")
     if interp_rows:
-        ix = [float(r["x_m"]) for r in interp_rows]
-        iy = [float(r["y_m"]) for r in interp_rows]
-        ax.scatter(ix, iy, color="#38bdf8", marker="s", s=18, edgecolors="#0f172a", linewidths=0.4, zorder=6, label=f"Nội suy ngắn ({len(interp_rows)})")
+        ax.scatter([float(r["x_m"]) for r in interp_rows], [float(r["y_m"]) for r in interp_rows], color="#38bdf8", marker="s", s=18, edgecolors="#0f172a", linewidths=0.4, zorder=6, label=f"Nội suy ({len(interp_rows)})")
     if air_rows:
-        ax_m = [float(r["x_m"]) for r in air_rows]
-        ay_m = [float(r["y_m"]) for r in air_rows]
-        ax.scatter(ax_m, ay_m, color="#facc15", marker="^", s=34, edgecolors="#0f172a", linewidths=0.6, zorder=7, label=f"Bật nhảy ({len(air_rows)})")
+        ax.scatter([float(r["x_m"]) for r in air_rows], [float(r["y_m"]) for r in air_rows], color="#facc15", marker="^", s=34, edgecolors="#0f172a", linewidths=0.6, zorder=7, label=f"Bật nhảy ({len(air_rows)})")
+    if unc_rows:
+        ax.scatter([float(r["x_m"]) for r in unc_rows], [float(r["y_m"]) for r in unc_rows], color="#f97316", marker="x", s=28, linewidths=1.2, zorder=7, label=f"Không chắc ({len(unc_rows)})")
 
     _draw_near_bwf_lines(ax)
     ax.set_xlim(-0.15, COURT_W + 0.15)
@@ -489,11 +520,67 @@ def render_trajectory_map(timeline: list[dict], out_path: Path) -> None:
         cb = fig.colorbar(sc, ax=ax, fraction=0.042, pad=0.03)
         cb.set_label("Thời gian (phút)", color="#cbd5e1", fontsize=8.5)
         cb.ax.yaxis.set_tick_params(color="#cbd5e1", labelcolor="#cbd5e1", labelsize=8)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.10), ncol=3, facecolor="#1e293b", edgecolor="#334155", labelcolor="#f8fafc", fontsize=8.6)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.10), ncol=2, facecolor="#1e293b", edgecolor="#334155", labelcolor="#f8fafc", fontsize=8.5)
     fig.tight_layout()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, facecolor=fig.get_facecolor(), bbox_inches="tight")
     plt.close(fig)
+
+
+def export_analysis_pdf(summary: dict, out_dir: Path, pdf_path: Path) -> None:
+    """Xuat bao cao tom tat PDF (tu dong cho bat ky video nao vua phan tich trong GUI/CLI)."""
+    plt.rcParams["font.family"] = "Segoe UI"
+    pdf_path.parent.mkdir(parents=True, exist_ok=True)
+    with PdfPages(str(pdf_path)) as pdf:
+        fig = plt.figure(figsize=(8.27, 11.69))
+        fig.patch.set_facecolor("#ffffff")
+        ax = fig.add_axes([0.07, 0.06, 0.86, 0.88])
+        ax.axis("off")
+
+        hv = summary.get("homography_validation", {})
+        env = summary.get("environment", {})
+        lines = [
+            f"Video: {summary.get('video_name', 'N/A')}   |   Cấu hình sân: {summary.get('court_config', 'N/A')}",
+            f"Homography: {hv.get('status', 'N/A')} | Sai số nửa sân gần: {hv.get('near_mean_error_cm', 'N/A')} cm",
+            f"Thời lượng phân tích: {summary.get('analyzed_span_sec', 0):.2f} s  (FPS mẫu: {summary.get('sample_fps', 5.0)})",
+            f"Hoạt động: {summary.get('active_time_sec', 0):.2f} s  +  Mất dấu: {summary.get('lost_time_sec', 0):.2f} s  =  {summary.get('analyzed_span_sec', 0):.2f} s",
+            f"  • Tiếp đất (ground_contact): {summary.get('ground_contact_time_sec', 0):.2f} s ({summary.get('ground_contact_count', 0)} mẫu)",
+            f"  • Nội suy ngắn (interpolated): {summary.get('interpolated_time_sec', 0):.2f} s ({summary.get('interpolated_count', 0)} mẫu)",
+            f"  • Bật nhảy (airborne, tách khỏi sàn): {summary.get('airborne_time_sec', 0):.2f} s ({summary.get('airborne_count', 0)} mẫu / {summary.get('airborne_events_count', 0)} lần)",
+            f"  • Không chắc chắn (uncertain): {summary.get('uncertain_time_sec', 0):.2f} s ({summary.get('uncertain_count', 0)} mẫu)",
+            f"Độ bao phủ hoạt động: {summary.get('coverage_pct', 0):.2f}%  |  Bao phủ mặt sân: {summary.get('floor_coverage_pct', 0):.2f}%",
+            f"Quãng đường: {summary.get('total_distance_m', 0):.2f} m  |  Tốc độ TB: {summary.get('mean_speed_mps', 0):.2f} m/s  |  Max lọc: {summary.get('max_speed_mps_filtered', 0):.2f} m/s",
+            f"Vị trí trung bình: {summary.get('mean_position_m', [0, 0])}  |  Ô chính: {summary.get('top_zone', {}).get('zone', 'N/A')} ({summary.get('top_zone', {}).get('pct', 0):.2f}%)",
+            f"Môi trường: {env.get('device', 'cpu').upper()} | PyTorch {env.get('torch', '')} | Thời gian chạy: {summary.get('runtime_sec', 0):.2f} s",
+        ]
+        ax.text(0.0, 0.96, "BÁO CÁO PHÂN TÍCH HEATMAP CẦU LÔNG", fontsize=16, fontweight="bold", color="#0f3a5b", va="top")
+        y = 0.90
+        for ln in lines:
+            ax.text(0.0, y, ln, fontsize=10.2, color="#1e293b", va="top")
+            y -= 0.032
+
+        ov_p = out_dir / "near_heatmap_panel.png"
+        if ov_p.exists():
+            im_ov = np.array(Image.open(ov_p).convert("RGB"))
+            ax_im = fig.add_axes([0.06, 0.08, 0.88, 0.42])
+            ax_im.imshow(im_ov)
+            ax_im.axis("off")
+        pdf.savefig(fig)
+        plt.close(fig)
+
+        for fname, title in (
+            ("near_heatmap_2min_intervals.png", "Biểu đồ theo từng khoảng 2 phút"),
+            ("near_trajectory_map.png", "Bản đồ quỹ đạo di chuyển"),
+        ):
+            fp = out_dir / fname
+            if fp.exists():
+                fig2 = plt.figure(figsize=(11.0, 6.2))
+                ax2 = fig2.add_axes([0.04, 0.04, 0.92, 0.88])
+                ax2.imshow(np.array(Image.open(fp).convert("RGB")))
+                ax2.axis("off")
+                ax2.set_title(title, fontsize=13, fontweight="bold", color="#0f3a5b")
+                pdf.savefig(fig2)
+                plt.close(fig2)
 
 
 def build_qa_samples_grid(qa_items: list[dict], out_path: Path) -> None:
@@ -605,8 +692,9 @@ def render_demo_video(
     w, h, out_fps = 1280, 720, 15.0
     writer = cv2.VideoWriter(str(tmp_raw), cv2.VideoWriter_fourcc(*"mp4v"), out_fps, (w, h))
 
-    valid_rows = [r for r in timeline if r["status"].startswith("predicted") or r["status"] == "interpolated"]
-    by_key = {round(float(r["time_sec"]) * 5.0): r for r in valid_rows}
+    valid_rows = [r for r in timeline if _is_floor_row(r)]
+    all_track_rows = [r for r in timeline if r.get("contact_state", "") in ("ground_contact", "interpolated", "airborne")]
+    by_key = {round(float(r["time_sec"]) * 5.0): r for r in timeline}
     all_xs = [float(r["x_m"]) for r in valid_rows]
     all_ys = [float(r["y_m"]) for r in valid_rows]
     all_ts = [float(r["time_sec"]) for r in valid_rows]
@@ -616,9 +704,9 @@ def render_demo_video(
         "HEATMAP VĐV CẦU LÔNG — SÂN GẦN (CNN TỰ XÂY)",
         [
             "Môn học: Nhập môn Trí Tuệ Nhân Tạo — ĐH Công nghệ Kỹ thuật TP.HCM",
-            "Phạm vi: 1 VĐV sân gần (Y từ 6.70 m đến 13.40 m) | Không dùng MediaPipe / YOLO / Pretrained",
-            f"Mô hình: NearFootSEResNet ({summary['model_params']:,} tham số, Kalman 2D + lọc bật nhảy)",
-            f"Trận kiểm thử: {summary['video_name']} ({summary['valid_points']:,} điểm, bao phủ {summary['coverage_pct']:.1f}%)",
+            "Phạm vi: 1 VĐV sân gần (Y: 6.70–13.40 m) | Không dùng MediaPipe / YOLO / Pretrained",
+            f"Mô hình: NearFootSEResNet ({summary['model_params']:,} tham số, Kalman 2D + tách bật nhảy)",
+            f"Trận kiểm thử: {summary['video_name']} ({summary['active_time_sec']:.1f}s hoạt động / {summary['analyzed_span_sec']:.1f}s)",
         ],
     )
     for _ in range(int(out_fps * 5)):
@@ -650,10 +738,14 @@ def render_demo_video(
                     st = rec["status"]
                     if st == "predicted_airborne":
                         col, status_txt = (0, 215, 255), "bat nhay"
+                    elif st == "predicted_uncertain":
+                        col, status_txt = (0, 140, 255), "khong chac"
                     elif st == "interpolated":
                         col, status_txt = (255, 190, 50), "noi suy"
+                    elif st == "predicted":
+                        col, status_txt = (45, 220, 90), "tiep dat"
                     else:
-                        col, status_txt = (45, 220, 90), "du doan"
+                        col, status_txt = (80, 80, 240), "mat dau"
                     cv2.circle(frame, (fx, fy), 8, col, 2, cv2.LINE_AA)
                     cv2.circle(frame, (fx, fy), 3, (0, 0, 255), -1, cv2.LINE_AA)
 
@@ -686,11 +778,11 @@ def render_demo_video(
         (w, h),
         "Tổng kết 10 phút",
         [
-            f"• Hợp lệ: {summary['valid_points']:,} (bao phủ {summary['coverage_pct']:.1f}%)",
-            f"• Hoạt động: {summary['active_time_sec']:.1f}s | Mất dấu: {summary['lost_time_sec']:.1f}s",
+            f"• Hoạt động: {summary['active_time_sec']:.1f}s + Mất dấu: {summary['lost_time_sec']:.1f}s = {summary['analyzed_span_sec']:.1f}s",
+            f"• Tiếp đất: {summary.get('ground_contact_time_sec', 0):.1f}s | Nội suy: {summary.get('interpolated_time_sec', 0):.1f}s",
+            f"• Bật nhảy (tách riêng): {summary['airborne_count']} mẫu ({summary.get('airborne_events_count', 0)} lần)",
             f"• Quãng đường (Kalman): {summary['total_distance_m']:.1f} m",
             f"• Tốc độ TB / Max lọc: {summary['mean_speed_mps']:.2f} / {summary['max_speed_mps_filtered']:.2f} m/s",
-            f"• Frame bật nhảy: {summary['airborne_count']} | Nội suy ngắn: {summary['interpolated_count']}",
             f"• Ô chính: {summary['top_zone']['zone']} ({summary['top_zone']['pct']:.1f}%)",
             "• GVHD: Bùi Hà Đức",
         ],
@@ -776,14 +868,14 @@ def run_analysis(
     total_est_frames = max(1, min(int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or max_frame), max_frame))
 
     kalman = NearCourtKalman2D(process_noise=2.8, meas_noise=0.08)
-    reject_counts = {"camera_cut": 0, "no_player": 0, "multi_blob": 0, "out_of_near_court": 0, "outlier": 0}
+    reject_counts = {"camera_cut": 0, "camera_shift": 0, "no_player": 0, "multi_blob": 0, "out_of_near_court": 0, "outlier": 0}
     timeline: list[dict] = []
     qa_pool: list[dict] = []
     prev_pos_m: tuple[float, float] | None = None
     f_idx = 0
 
     try:
-        while f_idx <= max_frame:
+        while f_idx < max_frame:
             if stop_event and stop_event.is_set():
                 raise KeyboardInterrupt("Nguoi dung da dung tien trinh phan tich.")
             if not cap.grab():
@@ -798,9 +890,11 @@ def run_analysis(
 
                 base_row = {
                     "frame_idx": f_idx,
-                    "time_sec": round(t_sec, 2),
-                    "dt_sec": round(sample_dt, 3),
+                    "time_sec": round(t_sec, 3),
+                    "dt_sec": round(sample_dt, 4),
                     "status": "",
+                    "contact_state": "lost",
+                    "confidence": "",
                     "is_airborne": False,
                     "foot_u": "",
                     "foot_v": "",
@@ -809,6 +903,7 @@ def run_analysis(
                     "x_m": "",
                     "y_m": "",
                     "speed_mps": "",
+                    "accel_mps2": "",
                     "bbox_x": "",
                     "bbox_y": "",
                     "bbox_w": "",
@@ -819,9 +914,21 @@ def run_analysis(
                     reject_counts["camera_cut"] += 1
                     base_row["status"] = "lost_camera_cut"
                     timeline.append(base_row)
+                    kalman.clear()
                     prev_pos_m = None
                     f_idx += 1
                     continue
+
+                if len(timeline) % 5 == 0:
+                    shifted, _shift_sc = detect_camera_shift(frame, bg, cfg)
+                    if shifted:
+                        reject_counts["camera_shift"] += 1
+                        base_row["status"] = "lost_camera_shift"
+                        timeline.append(base_row)
+                        kalman.clear()
+                        prev_pos_m = None
+                        f_idx += 1
+                        continue
 
                 mask = extract_foreground_mask(frame, bg, near_poly_px)
                 bbox, reason = find_near_player_blob(mask, h_mat, prev_pos_m=prev_pos_m)
@@ -841,7 +948,9 @@ def run_analysis(
 
                 x5 = build_5ch_input(rgb_crop, bg_crop, mask_crop)
                 ten = torch.from_numpy(x5).unsqueeze(0).to(device)
-                pred_norm = predict_with_flip_tta(model, ten)[0].cpu().numpy()
+                pred_t, conf_t = predict_with_flip_tta_with_conf(model, ten)
+                pred_norm = pred_t[0].cpu().numpy()
+                conf_val = float(conf_t[0].cpu().item())
 
                 cnn_cx = float(pred_norm[0] * (CROP_SIZE - 1.0))
                 cnn_cy = float(pred_norm[1] * (CROP_SIZE - 1.0))
@@ -857,10 +966,12 @@ def run_analysis(
                     f_idx += 1
                     continue
 
-                accepted, sx, sy, _innov = kalman.gate_and_update(t_sec, xm_raw, ym_raw)
+                accepted, sx, sy, _innov, accel = kalman.gate_and_update(t_sec, xm_raw, ym_raw)
                 if not accepted:
                     reject_counts["outlier"] += 1
                     base_row["status"] = "lost_outlier"
+                    base_row["confidence"] = round(conf_val, 3)
+                    base_row["accel_mps2"] = accel
                     base_row["x_m_raw"] = round(xm_raw, 3)
                     base_row["y_m_raw"] = round(ym_raw, 3)
                     timeline.append(base_row)
@@ -869,12 +980,15 @@ def run_analysis(
 
                 base_row.update({
                     "status": "predicted",
+                    "contact_state": "ground_contact",
+                    "confidence": round(conf_val, 3),
                     "foot_u": round(foot_u, 2),
                     "foot_v": round(foot_v, 2),
                     "x_m_raw": round(xm_raw, 3),
                     "y_m_raw": round(ym_raw, 3),
                     "x_m": round(sx, 3),
                     "y_m": round(sy, 3),
+                    "accel_mps2": accel,
                     "bbox_x": x,
                     "bbox_y": y,
                     "bbox_w": bw,
@@ -900,13 +1014,13 @@ def run_analysis(
         cap.release()
 
     if progress_cb:
-        progress_cb(0.82, "Dang phat hien bat nhay, noi suy che khuat ngan va tinh thong ke...")
+        progress_cb(0.82, "Dang phan loai uncertain, bat nhay, noi suy va tinh thong ke...")
 
-    airborne_detected = detect_airborne_frames(timeline)
-    interpolated_added = interpolate_short_gaps(timeline, max_gap_sec=0.65, max_gap_dist_m=3.0)
-    stats = compute_timestamp_analytics(timeline, default_dt_sec=sample_dt)
+    uncertain_flagged = classify_uncertain_frames(timeline, min_confidence=0.35)
+    airborne_frames, airborne_events = detect_airborne_frames(timeline)
+    interpolated_added, skipped_sharp_turn = interpolate_short_gaps(timeline, max_gap_sec=0.65, max_gap_dist_m=3.0)
+    stats = compute_timestamp_analytics(timeline, target_duration_sec=duration_sec, default_dt_sec=sample_dt)
 
-    # Luu CSV day du (bao gom ca trang thai lost_* va speed_mps)
     csv_path = out_dir / "near_positions_10min.csv"
     if timeline:
         with csv_path.open("w", newline="", encoding="utf-8") as f:
@@ -914,9 +1028,10 @@ def run_analysis(
             writer.writeheader()
             writer.writerows(timeline)
 
-    valid_rows = [r for r in timeline if r["status"].startswith("predicted") or r["status"] == "interpolated"]
-    xs_m = np.array([float(r["x_m"]) for r in valid_rows], dtype=np.float64)
-    ys_m = np.array([float(r["y_m"]) for r in valid_rows], dtype=np.float64)
+    floor_rows = [r for r in timeline if _is_floor_row(r)]
+    xs_m = np.array([float(r["x_m"]) for r in floor_rows], dtype=np.float64)
+    ys_m = np.array([float(r["y_m"]) for r in floor_rows], dtype=np.float64)
+    ws_dt = np.array([float(r["dt_sec"]) for r in floor_rows], dtype=np.float64)
 
     if progress_cb:
         progress_cb(0.88, "Dang xuat cac bieu do heatmap, quy dao va QA...")
@@ -928,10 +1043,10 @@ def run_analysis(
     traj_path = out_dir / "near_trajectory_map.png"
     qa_path = out_dir / "qa_samples.jpg"
 
-    render_pure_bwf_heatmap(xs_m, ys_m, bwf_path)
-    render_heatmap_panel(xs_m, ys_m, stats["zone_3x3"], stats, panel_path)
+    render_pure_bwf_heatmap(xs_m, ys_m, bwf_path, weights=ws_dt)
+    render_heatmap_panel(xs_m, ys_m, stats["zone_3x3"], stats, panel_path, weights=ws_dt)
     render_overview_diagram(video_path, timeline, bwf_path, overview_path)
-    render_2min_interval_heatmaps(timeline, intervals_path)
+    render_2min_interval_heatmaps(timeline, intervals_path, intervals_2min=stats["intervals_2min"], target_duration_sec=duration_sec)
     render_trajectory_map(timeline, traj_path)
 
     qa_selected = [qa_pool[i] for i in np.linspace(0, len(qa_pool) - 1, 8, dtype=int)] if len(qa_pool) > 8 else qa_pool
@@ -941,24 +1056,39 @@ def run_analysis(
         "video_name": video_path.name,
         "court_config": court_config_path.name,
         "homography_validation": cfg.get("validation", {}),
-        "duration_analyzed_sec": round(duration_sec, 1),
+        "duration_analyzed_sec": round(duration_sec, 2),
         "sample_fps": round(1.0 / sample_dt, 2),
         "total_sampled_frames": stats["total_sampled_frames"],
         "valid_points": stats["valid_points"],
+        "floor_contact_points": stats["floor_contact_points"],
         "predicted_count": stats["predicted_count"],
+        "ground_contact_count": stats["ground_contact_count"],
         "airborne_count": stats["airborne_count"],
+        "airborne_events_count": stats["airborne_events_count"],
+        "uncertain_count": stats["uncertain_count"],
         "interpolated_count": stats["interpolated_count"],
         "lost_count": stats["lost_count"],
         "valid_rate_pct": stats["valid_rate_pct"],
         "coverage_pct": stats["coverage_pct"],
+        "floor_coverage_pct": stats["floor_coverage_pct"],
         "analyzed_span_sec": stats["analyzed_span_sec"],
         "active_time_sec": stats["active_time_sec"],
+        "floor_heatmap_time_sec": stats["floor_heatmap_time_sec"],
+        "ground_contact_time_sec": stats["ground_contact_time_sec"],
+        "interpolated_time_sec": stats["interpolated_time_sec"],
+        "airborne_time_sec": stats["airborne_time_sec"],
+        "uncertain_time_sec": stats["uncertain_time_sec"],
+        "raw_lost_time_sec": stats["raw_lost_time_sec"],
         "lost_time_sec": stats["lost_time_sec"],
         "reject_counts": reject_counts,
         "postprocess": {
             "kalman_2d": True,
-            "airborne_frames_flagged": airborne_detected,
+            "accel_gating": True,
+            "uncertain_frames_flagged": uncertain_flagged,
+            "airborne_frames_flagged": airborne_frames,
+            "airborne_events_flagged": airborne_events,
             "short_gaps_interpolated": interpolated_added,
+            "sharp_turn_gaps_skipped": skipped_sharp_turn,
         },
         "model_params": model_params,
         "total_distance_m": stats["total_distance_m"],
@@ -969,10 +1099,18 @@ def run_analysis(
         "top_zone": stats["top_zone"],
         "zone_3x3": stats["zone_3x3"],
         "intervals_2min": stats["intervals_2min"],
+        "formulas": stats["formulas"],
+        "environment": {
+            "platform": platform.platform(),
+            "processor": platform.processor(),
+            "python": platform.python_version(),
+            "torch": torch.__version__,
+            "device": str(device),
+        },
         "runtime_sec": 0.0,
     }
 
-    if not skip_demo and valid_rows:
+    if not skip_demo and floor_rows:
         if progress_cb:
             progress_cb(0.93, "Dang xuat video demo (H.264 720p)...")
         demo_path = out_dir / "demo_near_court.mp4"

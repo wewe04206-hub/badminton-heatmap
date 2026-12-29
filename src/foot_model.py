@@ -176,6 +176,33 @@ def predict_with_flip_tta(model: nn.Module, x: torch.Tensor) -> torch.Tensor:
     return 0.5 * (coords_orig + coords_flip_back)
 
 
+def _prob_spread_norm(log_prob: torch.Tensor, grid_x: torch.Tensor, grid_y: torch.Tensor) -> torch.Tensor:
+    """Tinh do lech chuan khong gian cua ban do xac suat Soft-Argmax (nho = tu tin cao)."""
+    prob = torch.exp(log_prob)
+    ex = torch.sum(prob * grid_x, dim=(2, 3), keepdim=True)
+    ey = torch.sum(prob * grid_y, dim=(2, 3), keepdim=True)
+    var = torch.sum(prob * ((grid_x - ex) ** 2 + (grid_y - ey) ** 2), dim=(2, 3))
+    return torch.sqrt(torch.clamp(var, min=0.0)).squeeze(1)
+
+
+@torch.no_grad()
+def predict_with_flip_tta_with_conf(model: nn.Module, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """Du doan Flip-TTA kem diem tin cay [0, 1] tu do phan tan ban do xac suat 16x16."""
+    coords_orig, lp_orig = model(x)
+    x_flip = torch.flip(x, dims=[3])
+    coords_flip, lp_flip = model(x_flip)
+    coords_flip_back = coords_flip.clone()
+    coords_flip_back[:, 0] = 1.0 - coords_flip_back[:, 0]
+    coords = 0.5 * (coords_orig + coords_flip_back)
+
+    sa = model.soft_argmax
+    sp1 = _prob_spread_norm(lp_orig, sa.grid_x, sa.grid_y)
+    sp2 = _prob_spread_norm(lp_flip, sa.grid_x, sa.grid_y)
+    spread = 0.5 * (sp1 + sp2)
+    conf = torch.clamp(1.0 - spread / 0.25, 0.0, 1.0)
+    return coords, conf
+
+
 def count_parameters(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
 

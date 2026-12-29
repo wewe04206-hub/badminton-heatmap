@@ -1,8 +1,8 @@
 {
   "video_name": "test_kunlavut_shiyuqi_10min.mp4",
   "court_type": "green",
-  "method": "auto_hough_bwf",
-  "num_homography_points": 4,
+  "method": "auto_hough_bwf+multipoint",
+  "num_homography_points": 19,
   "line_match_score": 0.5705,
   "court_dims_m": {
     "width": 6.1,
@@ -12,62 +12,62 @@
   },
   "corners_px": [
     [
-      405.05,
-      300.9
+      402.13,
+      305.32
     ],
     [
-      863.68,
-      299.35
+      866.45,
+      304.31
     ],
     [
-      1066.37,
-      681.01
+      1066.14,
+      683.96
     ],
     [
-      202.0,
-      682.65
+      203.22,
+      684.5
     ]
   ],
   "H": [
     [
-      0.04490729602830619,
-      0.02388647981954446,
-      -25.377107750913375
+      0.043217788735657674,
+      0.02267095798844827,
+      -24.30103063014632
     ],
     [
-      0.0007502285415823256,
-      0.22279274865610274,
-      -67.34115066529378
+      0.00046989799211875867,
+      0.21546889832709554,
+      -65.97691051552025
     ],
     [
-      3.933787280162838e-05,
-      0.007804624189049718,
-      1.0
+      2.9600127127580308e-05,
+      0.007427464770392429,
+      0.9999999999999999
     ]
   ],
   "H_inv": [
     [
-      22.272985203058234,
-      -6.605577334683297,
-      120.39676690635035
+      23.127054836807165,
+      -6.6599068337718705,
+      122.61119076085623
     ],
     [
-      -0.10117020172141473,
-      1.3662505339739013,
-      89.43747594460858
+      -0.07942162787083357,
+      1.4402852749388342,
+      93.09554528987579
     ],
     [
-      -8.657645526446303e-05,
-      -0.010403222604781711,
-      0.29723795913286644
+      -9.466242023817951e-05,
+      -0.010500534049985685,
+      0.30490681024518956
     ]
   ],
   "bwf_checkpoint_eval": {
     "num_points": 10,
-    "mean_error_px": 6.13,
-    "max_error_px": 8.28,
-    "mean_error_cm": 17.27,
-    "max_error_cm": 24.59,
+    "mean_error_px": 2.07,
+    "max_error_px": 4.4,
+    "mean_error_cm": 5.56,
+    "max_error_cm": 15.99,
     "points": {
       "far_doubles_left": {
         "expected_m": [
@@ -75,15 +75,15 @@
           0.76
         ],
         "projected_px": [
-          434.24,
-          312.59
+          431.78,
+          317.14
         ],
         "detected_px": [
-          430.88,
-          310.84
+          430.19,
+          314.65
         ],
-        "error_px": 3.79,
-        "error_cm": 12.32
+        "error_px": 2.95,
+        "error_cm": 15.99
       },
       "far_doubles_right": {
         "expected_m": [
@@ -91,15 +91,15 @@
           0.76
         ],
         "projected_px": [
-          834.35,
-          311.26
+          836.68,
+          316.28
         ],
         "detected_px": [
-          841.07,
-          309.65
+          840.39,
+          313.92
         ],
-        "error_px": 6.91,
-        "error_cm": 13.88
+        "error_px": 4.4,
+        "error_cm": 15.93
       },
       "far_short_left": {
         "expected_m": [
@@ -107,15 +107,15 @@
           4.72
         ],
         "projected_px": [
-          400.91,
-          386.3
+          398.8,
+          391.14
         ],
         "detected_px": [
-          404.23,
+          399.76,
           391.5
         ],
-        "error_px": 6.17,
-        "error_cm": 24.59
+        "error_px": 1.03,
+        "error_cm": 2.09
       },
       "far_short_center": {
         "expected_m": [
@@ -123,15 +123,15 @@
           4.72
         ],
         "projected_px": [
-          634.0,
-          385.59
+          634.03,
+          390.7
         ],
         "detected_px": [
           634.0,
           390.5
         ],
-        "error_px": 4.91,
-        "error_cm": 22.4
+        "error_px": 0.21,
+        "error_cm": 0.94
       },
       "far_short_right": {
         "expected_m": [
@@ -139,15 +139,15 @@
           4.72
         ],
         "projected_px": [
-          867.52,
-          384.89
+          869.72,
+          390.27
         ],
         "detected_px": [
-          863.01,
+          869.45,
           389.5
         ],
-        "error_px": 6.45,
-        "error_cm": 22.21
+        "error_px": 0.82,
+        "error_cm": 3.56
       },
       "near_short_left": {
         "expected_m": [
@@ -155,15 +155,15 @@
           8.68
         ],
         "projected_px": [
-          354.31,
-          489.37
+          353.0,
+          493.92
         ],
         "detected_px": [
-          359.12,
+          356.28,
           495.5
         ],
-        "error_px": 7.79,
-        "error_cm": 20.72
+        "error_px": 3.64,
+        "error_cm": 6.27
       },
       "near_short_center": {
         "expected_m": [
@@ -171,15 +171,15 @@
           8.68
         ],
         "projected_px": [
-          633.81,
-          488.63
+          633.99,
+          493.53
         ],
         "detected_px": [
           634.0,
-          494.07
+          494.05
         ],
-        "error_px": 5.44,
-        "error_cm": 17.27
+        "error_px": 0.52,
+        "error_cm": 1.68
       },
       "near_short_right": {
         "expected_m": [
@@ -187,15 +187,15 @@
           8.68
         ],
         "projected_px": [
-          913.93,
-          487.9
+          915.64,
+          493.13
         ],
         "detected_px": [
-          908.93,
+          912.58,
           494.5
         ],
-        "error_px": 8.28,
-        "error_cm": 22.11
+        "error_px": 3.35,
+        "error_cm": 5.52
       },
       "near_doubles_left": {
         "expected_m": [
@@ -203,15 +203,15 @@
           12.64
         ],
         "projected_px": [
-          284.53,
-          643.69
+          285.06,
+          646.37
         ],
         "detected_px": [
-          290.35,
-          647.06
+          287.85,
+          647.05
         ],
-        "error_px": 6.72,
-        "error_cm": 8.8
+        "error_px": 2.87,
+        "error_cm": 2.7
       },
       "near_doubles_right": {
         "expected_m": [
@@ -219,26 +219,28 @@
           12.64
         ],
         "projected_px": [
-          983.47,
-          642.27
+          983.81,
+          645.82
         ],
         "detected_px": [
-          980.48,
-          646.04
+          982.87,
+          646.05
         ],
-        "error_px": 4.82,
-        "error_cm": 8.44
+        "error_px": 0.96,
+        "error_cm": 0.89
       }
     }
   },
   "validation": {
-    "status": "WARNING",
+    "status": "PASS",
     "is_convex": true,
-    "det_2x2": 0.0099871,
-    "cond_number": 10875.82,
-    "near_mean_error_cm": 15.47,
-    "warnings": [
-      "Sai so TB nua san gan cao (15.47 cm > 12 cm)."
-    ]
+    "det_2x2": 0.00930144,
+    "cond_number": 10907.33,
+    "stability_drift_cm_per_px": {
+      "mean_near_drift_cm_per_px": 0.66,
+      "max_near_drift_cm_per_px": 2.67
+    },
+    "near_mean_error_cm": 3.41,
+    "warnings": []
   }
 }

@@ -2,210 +2,259 @@
   "video_name": "test_kunlavut_shiyuqi_10min.mp4",
   "court_config": "court_paris.json",
   "homography_validation": {
-    "status": "WARNING",
+    "status": "PASS",
     "is_convex": true,
-    "det_2x2": 0.0099871,
-    "cond_number": 10875.82,
-    "near_mean_error_cm": 15.47,
-    "warnings": [
-      "Sai so TB nua san gan cao (15.47 cm > 12 cm)."
-    ]
+    "det_2x2": 0.00930144,
+    "cond_number": 10907.33,
+    "stability_drift_cm_per_px": {
+      "mean_near_drift_cm_per_px": 0.66,
+      "max_near_drift_cm_per_px": 2.67
+    },
+    "near_mean_error_cm": 3.41,
+    "warnings": []
   },
   "duration_analyzed_sec": 600.0,
   "sample_fps": 5.0,
-  "total_sampled_frames": 3001,
-  "valid_points": 2923,
-  "predicted_count": 2866,
-  "airborne_count": 98,
-  "interpolated_count": 57,
-  "lost_count": 78,
-  "valid_rate_pct": 97.4,
-  "coverage_pct": 97.4,
-  "analyzed_span_sec": 600.2,
-  "active_time_sec": 584.6,
-  "lost_time_sec": 15.6,
+  "total_sampled_frames": 3000,
+  "valid_points": 2869,
+  "floor_contact_points": 2587,
+  "predicted_count": 2822,
+  "ground_contact_count": 2540,
+  "airborne_count": 282,
+  "airborne_events_count": 175,
+  "uncertain_count": 4,
+  "interpolated_count": 47,
+  "lost_count": 127,
+  "valid_rate_pct": 95.63,
+  "coverage_pct": 95.63,
+  "floor_coverage_pct": 86.23,
+  "analyzed_span_sec": 600.0,
+  "active_time_sec": 573.8,
+  "floor_heatmap_time_sec": 517.4,
+  "ground_contact_time_sec": 508.0,
+  "interpolated_time_sec": 9.4,
+  "airborne_time_sec": 56.4,
+  "uncertain_time_sec": 0.8,
+  "raw_lost_time_sec": 25.4,
+  "lost_time_sec": 26.2,
   "reject_counts": {
     "camera_cut": 0,
-    "no_player": 88,
-    "multi_blob": 21,
-    "out_of_near_court": 10,
-    "outlier": 16
+    "camera_shift": 0,
+    "no_player": 111,
+    "multi_blob": 1,
+    "out_of_near_court": 9,
+    "outlier": 53
   },
   "postprocess": {
     "kalman_2d": true,
-    "airborne_frames_flagged": 98,
-    "short_gaps_interpolated": 57
+    "accel_gating": true,
+    "max_accel_mps2": 42.0,
+    "uncertain_frames_flagged": 4,
+    "airborne_frames_flagged": 282,
+    "airborne_events_flagged": 165,
+    "short_gaps_interpolated": 47,
+    "sharp_turn_gaps_skipped": 8
   },
   "model_params": 505017,
-  "total_distance_m": 952.15,
-  "mean_speed_mps": 1.64,
-  "p95_speed_mps": 3.81,
-  "max_speed_mps_filtered": 5.27,
+  "total_distance_m": 893.63,
+  "mean_speed_mps": 1.59,
+  "p95_speed_mps": 3.54,
+  "max_speed_mps_filtered": 5.8,
   "mean_position_m": [
-    2.996,
-    10.692
+    2.992,
+    10.658
   ],
   "top_zone": {
     "row": 1,
     "col": 1,
     "zone": "Giữa sân - Giữa",
-    "count": 1735,
-    "pct": 59.36,
-    "seconds": 347.0
+    "count": 1608,
+    "pct": 62.16,
+    "seconds": 321.6
   },
   "zone_3x3": [
     {
       "row": 0,
       "col": 0,
       "zone": "Trên (gần lưới) - Trái",
-      "count": 21,
-      "pct": 0.72,
-      "seconds": 4.2
+      "count": 17,
+      "pct": 0.66,
+      "seconds": 3.4
     },
     {
       "row": 0,
       "col": 1,
       "zone": "Trên (gần lưới) - Giữa",
-      "count": 23,
-      "pct": 0.79,
-      "seconds": 4.6
+      "count": 24,
+      "pct": 0.93,
+      "seconds": 4.8
     },
     {
       "row": 0,
       "col": 2,
       "zone": "Trên (gần lưới) - Phải",
-      "count": 15,
-      "pct": 0.51,
-      "seconds": 3.0
+      "count": 14,
+      "pct": 0.54,
+      "seconds": 2.8
     },
     {
       "row": 1,
       "col": 0,
       "zone": "Giữa sân - Trái",
-      "count": 312,
-      "pct": 10.67,
-      "seconds": 62.4
+      "count": 261,
+      "pct": 10.09,
+      "seconds": 52.2
     },
     {
       "row": 1,
       "col": 1,
       "zone": "Giữa sân - Giữa",
-      "count": 1735,
-      "pct": 59.36,
-      "seconds": 347.0
+      "count": 1608,
+      "pct": 62.16,
+      "seconds": 321.6
     },
     {
       "row": 1,
       "col": 2,
       "zone": "Giữa sân - Phải",
-      "count": 133,
-      "pct": 4.55,
-      "seconds": 26.6
+      "count": 102,
+      "pct": 3.94,
+      "seconds": 20.4
     },
     {
       "row": 2,
       "col": 0,
       "zone": "Cuối sân - Trái",
-      "count": 154,
-      "pct": 5.27,
-      "seconds": 30.8
+      "count": 145,
+      "pct": 5.6,
+      "seconds": 29.0
     },
     {
       "row": 2,
       "col": 1,
       "zone": "Cuối sân - Giữa",
-      "count": 408,
-      "pct": 13.96,
-      "seconds": 81.6
+      "count": 309,
+      "pct": 11.94,
+      "seconds": 61.8
     },
     {
       "row": 2,
       "col": 2,
       "zone": "Cuối sân - Phải",
-      "count": 122,
-      "pct": 4.17,
-      "seconds": 24.4
+      "count": 107,
+      "pct": 4.14,
+      "seconds": 21.4
     }
   ],
   "intervals_2min": [
     {
       "label": "0–2 phút",
-      "t_start_sec": 0,
-      "t_end_sec": 120,
-      "valid_points": 575,
-      "active_time_sec": 115.0,
-      "lost_time_sec": 5.0,
-      "coverage_pct": 95.8,
+      "t_start_sec": 0.0,
+      "t_end_sec": 120.0,
+      "valid_points": 567,
+      "floor_contact_points": 520,
+      "ground_contact_time_sec": 101.8,
+      "interpolated_time_sec": 2.2,
+      "airborne_time_sec": 9.4,
+      "uncertain_time_sec": 0.0,
+      "active_time_sec": 113.4,
+      "lost_time_sec": 6.6,
+      "coverage_pct": 94.5,
       "mean_pos_m": [
-        3.11,
-        10.62
+        3.13,
+        10.56
       ]
     },
     {
       "label": "2–4 phút",
-      "t_start_sec": 120,
-      "t_end_sec": 240,
-      "valid_points": 588,
-      "active_time_sec": 117.6,
-      "lost_time_sec": 2.4,
-      "coverage_pct": 98.0,
+      "t_start_sec": 120.0,
+      "t_end_sec": 240.0,
+      "valid_points": 575,
+      "floor_contact_points": 512,
+      "ground_contact_time_sec": 100.6,
+      "interpolated_time_sec": 1.8,
+      "airborne_time_sec": 12.6,
+      "uncertain_time_sec": 0.2,
+      "active_time_sec": 115.0,
+      "lost_time_sec": 5.0,
+      "coverage_pct": 95.8,
       "mean_pos_m": [
-        2.98,
-        10.67
+        2.96,
+        10.64
       ]
     },
     {
       "label": "4–6 phút",
-      "t_start_sec": 240,
-      "t_end_sec": 360,
-      "valid_points": 594,
-      "active_time_sec": 118.8,
-      "lost_time_sec": 1.2,
-      "coverage_pct": 99.0,
+      "t_start_sec": 240.0,
+      "t_end_sec": 360.0,
+      "valid_points": 581,
+      "floor_contact_points": 521,
+      "ground_contact_time_sec": 102.8,
+      "interpolated_time_sec": 1.4,
+      "airborne_time_sec": 12.0,
+      "uncertain_time_sec": 0.2,
+      "active_time_sec": 116.2,
+      "lost_time_sec": 3.8,
+      "coverage_pct": 96.8,
       "mean_pos_m": [
-        2.79,
-        10.68
+        2.76,
+        10.66
       ]
     },
     {
       "label": "6–8 phút",
-      "t_start_sec": 360,
-      "t_end_sec": 480,
-      "valid_points": 565,
-      "active_time_sec": 113.0,
-      "lost_time_sec": 7.0,
-      "coverage_pct": 94.2,
+      "t_start_sec": 360.0,
+      "t_end_sec": 480.0,
+      "valid_points": 558,
+      "floor_contact_points": 507,
+      "ground_contact_time_sec": 99.6,
+      "interpolated_time_sec": 1.8,
+      "airborne_time_sec": 10.2,
+      "uncertain_time_sec": 0.2,
+      "active_time_sec": 111.6,
+      "lost_time_sec": 8.4,
+      "coverage_pct": 93.0,
       "mean_pos_m": [
-        2.92,
-        10.62
+        2.95,
+        10.6
       ]
     },
     {
       "label": "8–10 phút",
-      "t_start_sec": 480,
-      "t_end_sec": 600,
-      "valid_points": 600,
-      "active_time_sec": 120.0,
-      "lost_time_sec": 0.0,
-      "coverage_pct": 100.0,
+      "t_start_sec": 480.0,
+      "t_end_sec": 600.0,
+      "valid_points": 588,
+      "floor_contact_points": 527,
+      "ground_contact_time_sec": 103.2,
+      "interpolated_time_sec": 2.2,
+      "airborne_time_sec": 12.2,
+      "uncertain_time_sec": 0.2,
+      "active_time_sec": 117.6,
+      "lost_time_sec": 2.4,
+      "coverage_pct": 98.0,
       "mean_pos_m": [
-        3.18,
-        10.86
-      ]
-    },
-    {
-      "label": "10–12 phút",
-      "t_start_sec": 600,
-      "t_end_sec": 720,
-      "valid_points": 1,
-      "active_time_sec": 0.2,
-      "lost_time_sec": 0.0,
-      "coverage_pct": 100.0,
-      "mean_pos_m": [
-        3.24,
-        11.97
+        3.16,
+        10.84
       ]
     }
   ],
-  "runtime_sec": 606.49
+  "formulas": {
+    "analyzed_span_sec": "target_duration_sec (neu co) hoac max(t_last + default_dt_sec, 0)",
+    "floor_heatmap_time_sec": "ground_contact_time_sec + interpolated_time_sec",
+    "active_time_sec": "ground_contact_time_sec + interpolated_time_sec + airborne_time_sec",
+    "lost_time_sec": "raw_lost_time_sec + uncertain_time_sec",
+    "identity": "active_time_sec + lost_time_sec == analyzed_span_sec",
+    "coverage_pct": "(active_time_sec / analyzed_span_sec) * 100",
+    "floor_coverage_pct": "(floor_heatmap_time_sec / analyzed_span_sec) * 100",
+    "zone_3x3_pct": "(zone_seconds / floor_heatmap_time_sec) * 100 (chi tinh ground_contact + interpolated)",
+    "speed_filtered": "trung vi/trung binh truot 3 mau sau khi loai dinh > 8.5 m/s"
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 142 Stepping 11, GenuineIntel",
+    "python": "3.12.10",
+    "torch": "2.16.0+cpu",
+    "device": "cpu"
+  },
+  "runtime_sec": 453.45
 }

@@ -38,7 +38,7 @@ from court_homography import (
     select_corners_interactive,
     validate_homography,
 )
-from run_near_heatmap import run_analysis
+from run_near_heatmap import export_analysis_pdf, run_analysis
 
 
 class BadmintonHeatmapApp:
@@ -173,6 +173,8 @@ class BadmintonHeatmapApp:
         ctrl.pack(fill=tk.X, pady=(6, 0))
         ttk.Button(ctrl, text="◀ Trước", command=lambda: self._step_frame(-1)).pack(side=tk.LEFT, padx=(0, 4))
         ttk.Button(ctrl, text="Sau ▶", command=lambda: self._step_frame(1)).pack(side=tk.LEFT, padx=(0, 8))
+        ttk.Button(ctrl, text="Bật nhảy ▶", command=lambda: self._jump_next_state("airborne")).pack(side=tk.LEFT, padx=(0, 4))
+        ttk.Button(ctrl, text="Mất dấu ▶", command=lambda: self._jump_next_state("lost")).pack(side=tk.LEFT, padx=(0, 8))
         self.var_frame_idx = tk.IntVar(value=0)
         self.slider_frame = ttk.Scale(ctrl, from_=0, to=0, orient=tk.HORIZONTAL, command=self._on_slider_move)
         self.slider_frame.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 8))
@@ -306,12 +308,13 @@ class BadmintonHeatmapApp:
             self.root.update_idletasks()
             bg = compute_median_background(self.video_path, n_samples=25, max_duration_sec=120.0)
             if interactive:
-                corners = select_corners_interactive(bg)
+                init_c = self.court_cfg["corners_px"] if self.court_cfg is not None else None
+                corners = select_corners_interactive(bg, initial_corners=init_c)
                 method, score = "interactive_gui", None
+                court_type = self.court_cfg.get("court_type", "green") if self.court_cfg is not None else "auto"
             else:
                 corners, score, court_type = detect_court_corners(bg)
                 method = "auto_hough_bwf"
-            _, court_type = (None, "auto")
             corners, h_mat, h_inv, metrics, num_inliers = refine_homography_with_checkpoints(bg, corners)
             if num_inliers > 4:
                 method = f"{method}+multipoint"
@@ -396,7 +399,7 @@ class BadmintonHeatmapApp:
     def _on_analysis_stopped(self) -> None:
         self.btn_run.configure(state=tk.NORMAL)
         self.btn_stop.configure(state=tk.DISABLED)
-        self.lbl_status.configure(text="Đã dừng theo yêu cầu.")
+        self.lbl_status.configure(text="Tiến trình phân tích đã dừng.")
         self._log("[DUNG] Nguoi dung da huy.")
 
     def _on_analysis_error(self, err: str) -> None:
@@ -426,10 +429,13 @@ class BadmintonHeatmapApp:
             return
         hv = s.get("homography_validation", {})
         txt = (
-            f"Video: {s.get('video_name')}   |   Thời gian xử lý: {s.get('runtime_sec', 0)}s   |   Homography: {hv.get('status', 'N/A')} (nửa sân gần: {hv.get('near_mean_error_cm', 'N/A')} cm)\n"
-            f"Tổng mẫu: {s.get('total_sampled_frames', 0):,}   |   Hợp lệ: {s.get('valid_points', 0):,} (Dự đoán: {s.get('predicted_count', 0):,} · Nội suy: {s.get('interpolated_count', 0):,} · Bật nhảy: {s.get('airborne_count', 0):,})\n"
-            f"Hoạt động: {s.get('active_time_sec', 0):.1f}s   |   Mất dấu: {s.get('lost_time_sec', 0):.1f}s   |   Tỷ lệ bao phủ: {s.get('coverage_pct', s.get('valid_rate_pct', 0)):.1f}%\n"
-            f"Quãng đường: {s.get('total_distance_m', 0):.1f} m   |   Tốc độ TB: {s.get('mean_speed_mps', 0):.2f} m/s   |   Max (lọc nhiễu): {s.get('max_speed_mps_filtered', 'N/A')} m/s   |   TB: {s.get('mean_position_m', [0, 0])}"
+            f"Video: {s.get('video_name')}   |   Xử lý: {s.get('runtime_sec', 0)}s   |   Homography: {hv.get('status', 'N/A')} (nửa sân gần: {hv.get('near_mean_error_cm', 'N/A')} cm)\n"
+            f"Thời lượng: {s.get('analyzed_span_sec', 0):.1f}s = Hoạt động {s.get('active_time_sec', 0):.1f}s + Mất dấu {s.get('lost_time_sec', 0):.1f}s (bao phủ {s.get('coverage_pct', 0):.1f}%)\n"
+            f"Tiếp đất: {s.get('ground_contact_time_sec', 0):.1f}s ({s.get('ground_contact_count', s.get('predicted_count', 0)):,})  ·  "
+            f"Nội suy: {s.get('interpolated_time_sec', 0):.1f}s ({s.get('interpolated_count', 0)})  ·  "
+            f"Bật nhảy: {s.get('airborne_time_sec', 0):.1f}s ({s.get('airborne_count', 0)} mẫu / {s.get('airborne_events_count', 0)} lần)  ·  "
+            f"Không chắc: {s.get('uncertain_time_sec', 0):.1f}s ({s.get('uncertain_count', 0)})\n"
+            f"Quãng đường: {s.get('total_distance_m', 0):.1f} m   |   Tốc độ TB: {s.get('mean_speed_mps', 0):.2f} m/s   |   Max lọc: {s.get('max_speed_mps_filtered', 'N/A')} m/s   |   TB: {s.get('mean_position_m', [0, 0])}"
         )
         self.lbl_kpi.configure(text=txt)
 
@@ -453,6 +459,23 @@ class BadmintonHeatmapApp:
         im.thumbnail((840, 620), Image.Resampling.LANCZOS)
         self._tk_hm_img = ImageTk.PhotoImage(im)
         self.lbl_hm_canvas.configure(image=self._tk_hm_img, text="")
+
+    def _jump_next_state(self, target_state: str) -> None:
+        if not self.timeline_rows:
+            return
+        cur = int(round(self.slider_frame.get()))
+        n = len(self.timeline_rows)
+        for offset in range(1, n + 1):
+            idx = (cur + offset) % n
+            row = self.timeline_rows[idx]
+            cs = row.get("contact_state", "")
+            st = row.get("status", "")
+            match = (cs == target_state) or (target_state == "airborne" and st == "predicted_airborne") or (target_state == "lost" and st.startswith("lost_"))
+            if match:
+                self.slider_frame.set(idx)
+                self._show_timeline_frame(idx)
+                return
+        messagebox.showinfo("Không tìm thấy", f"Không có khung hình nào ở trạng thái '{target_state}'.")
 
     def _step_frame(self, delta: int) -> None:
         cur = int(round(self.slider_frame.get()))
@@ -492,16 +515,28 @@ class BadmintonHeatmapApp:
         if self.court_cfg is not None:
             frame = draw_court_overlay(frame, self.court_cfg["corners_px"], self.court_cfg["H_inv"])
         st = row.get("status", "")
+        cs = row.get("contact_state", "")
+        conf = row.get("confidence", "")
         if row.get("bbox_w", "") != "":
             bx, by, bw, bh = int(row["bbox_x"]), int(row["bbox_y"]), int(row["bbox_w"]), int(row["bbox_h"])
             cv2.rectangle(frame, (bx, by), (bx + bw, by + bh), (38, 38, 235), 2)
         if row.get("foot_u", "") != "":
             fx, fy = int(round(float(row["foot_u"]))), int(round(float(row["foot_v"])))
-            col = (0, 215, 255) if st == "predicted_airborne" else ((255, 190, 50) if st == "interpolated" else (45, 220, 90))
+            if cs == "airborne" or st == "predicted_airborne":
+                col = (0, 215, 255)
+            elif cs == "uncertain" or st == "predicted_uncertain":
+                col = (0, 140, 255)
+            elif cs == "interpolated" or st == "interpolated":
+                col = (255, 190, 50)
+            else:
+                col = (45, 220, 90)
             cv2.circle(frame, (fx, fy), 8, col, -1, cv2.LINE_AA)
             cv2.circle(frame, (fx, fy), 9, (255, 255, 255), 2, cv2.LINE_AA)
+        badge = f"{cs or st} | conf={conf}" if conf != "" else f"{cs or st}"
+        cv2.rectangle(frame, (8, 8), (min(frame.shape[1] - 8, 22 + len(badge) * 9), 36), (15, 23, 42), -1)
+        cv2.putText(frame, badge, (14, 27), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (248, 250, 252), 1, cv2.LINE_AA)
         self._display_cv_frame(frame)
-        self.lbl_frame_info.configure(text=f"{row_idx + 1}/{len(self.timeline_rows)} | t={row['time_sec']}s | {st} | ({row.get('x_m','')}, {row.get('y_m','')})")
+        self.lbl_frame_info.configure(text=f"{row_idx + 1}/{len(self.timeline_rows)} | t={row['time_sec']}s | {cs or st} | ({row.get('x_m','')}, {row.get('y_m','')})")
 
     def _display_cv_frame(self, frame_bgr: np.ndarray) -> None:
         rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
@@ -522,7 +557,11 @@ class BadmintonHeatmapApp:
             if p.is_file():
                 shutil.copy2(p, target_dir / p.name)
                 copied += 1
-        self._log(f"[XUAT] Da sao chep {copied} file -> {target_dir}")
+        if self.summary_data is not None:
+            pdf_out = target_dir / "analysis_report.pdf"
+            export_analysis_pdf(self.summary_data, self.out_dir, pdf_out)
+            copied += 1
+        self._log(f"[XUAT] Da sao chep/xuat {copied} file -> {target_dir}")
         if __name__ == "__main__":
             messagebox.showinfo("Xuất thành công", f"Đã xuất {copied} file kết quả (CSV, ảnh, video & báo cáo) tới:\n{target_dir}")
         return copied

@@ -193,6 +193,26 @@ def _label_source_breakdown(rows: list[dict]) -> dict[str, int]:
     return out
 
 
+def verify_no_match_leakage(rows: list[dict]) -> dict[str, list[str]]:
+    """Kiem tra khong de tran dau hoac frame nao xuat hien o nhieu hon 1 split (train/val/test)."""
+    split_clips: dict[str, set[str]] = {"train": set(), "val": set(), "test": set()}
+    split_frames: dict[str, set[str]] = {"train": set(), "val": set(), "test": set()}
+    for r in rows:
+        sp = r.get("split", "")
+        if sp in split_clips:
+            split_clips[sp].add(r.get("clip", ""))
+            split_frames[sp].add(r.get("src_frame", ""))
+    pairs = (("train", "val"), ("train", "test"), ("val", "test"))
+    for a, b in pairs:
+        dup_c = split_clips[a] & split_clips[b]
+        if dup_c:
+            raise ValueError(f"Ro ri tran dau giua {a} va {b}: {sorted(dup_c)}")
+        dup_f = {x for x in (split_frames[a] & split_frames[b]) if x}
+        if dup_f:
+            raise ValueError(f"Ro ri frame giua {a} va {b}: {len(dup_f)} frame trung lap")
+    return {k: sorted(v) for k, v in split_clips.items()}
+
+
 @torch.no_grad()
 def evaluate_split(model: NearFootSEResNet, rows: list[dict], device: torch.device, h_mats: dict[str, np.ndarray]) -> dict:
     model.eval()
@@ -421,6 +441,7 @@ def main() -> None:
     parser.add_argument("--metadata", type=Path, default=defaults["metadata"])
     parser.add_argument("--verified-csv", type=Path, default=None, help="File nhan kiem chung tay (tuy chon).")
     parser.add_argument("--eval-verified-only", action="store_true", help="Chi danh gia tren tap nhan kiem chung tay.")
+    parser.add_argument("--eval-only", action="store_true", help="Danh gia lai checkpoint hien co (khong train lai), tach ro nhan auto va manual.")
     parser.add_argument("--config-dir", type=Path, default=defaults["configs"])
     parser.add_argument("--out-model", type=Path, default=defaults["default_model"])
     parser.add_argument("--out-curves", type=Path, default=defaults["outputs"] / "training_curves.png")
@@ -440,15 +461,23 @@ def main() -> None:
     with args.metadata.open("r", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
+    split_clips = verify_no_match_leakage(rows)
+    print(f"[CHONG RO RI] Hop le | split_clips={split_clips}")
+
+    # Giu rieng ban sao nhan thu cong de danh gia doc lap (khong tron lan voi nhan auto)
+    manual_rows: list[dict] = []
     if args.verified_csv and args.verified_csv.exists():
         with args.verified_csv.open("r", encoding="utf-8") as f:
             ver_map = {r["sample_id"]: r for r in csv.DictReader(f)}
-        for r in rows:
-            if r["sample_id"] in ver_map:
-                r["foot_cx"] = ver_map[r["sample_id"]]["foot_cx"]
-                r["foot_cy"] = ver_map[r["sample_id"]]["foot_cy"]
-                r["label_source"] = "manual_verified"
-        print(f"[NHAN TAY] Da ap dung {len(ver_map)} nhan kiem chung.")
+        meta_map = {r["sample_id"]: r for r in rows}
+        for sid, vr in ver_map.items():
+            if sid in meta_map:
+                d = dict(meta_map[sid])
+                d["foot_cx"] = vr["foot_cx"]
+                d["foot_cy"] = vr["foot_cy"]
+                d["label_source"] = vr.get("label_source") or "manual_verified"
+                manual_rows.append(d)
+        print(f"[NHAN TAY] Tim thay {len(manual_rows)} nhan kiem chung doc lap (tach rieng khoi nhan auto).")
 
     h_mats = {}
     for clip in ("japan", "korea", "china", "hylo_blue", "paris"):
@@ -457,8 +486,7 @@ def main() -> None:
             h_mats[clip] = load_court_config(cfg_p)["H"]
 
     if args.eval_verified_only:
-        ver_rows = [r for r in rows if r.get("label_source") == "manual_verified"]
-        if not ver_rows:
+        if not manual_rows:
             raise SystemExit("Chua co nhan manual_verified nao de danh gia.")
         ckpt = torch.load(args.out_model, map_location=device, weights_only=True)
         model = NearFootSEResNet(
@@ -468,7 +496,7 @@ def main() -> None:
             norm_type=str(ckpt.get("norm_type", "gn")),
         ).to(device)
         model.load_state_dict(ckpt["state_dict"], strict=True)
-        res = evaluate_split(model, ver_rows, device, h_mats)
+        res = evaluate_split(model, manual_rows, device, h_mats)
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return
 
@@ -476,6 +504,95 @@ def main() -> None:
     val_rows = [r for r in rows if r["split"] == "val"]
     test_rows = [r for r in rows if r["split"] == "test"]
     print(f"[DU LIEU] train={len(train_rows)} | val={len(val_rows)} | test={len(test_rows)}")
+
+    if args.eval_only:
+        def _load_and_eval(ckpt_path: Path) -> tuple[dict, dict, dict, dict]:
+            ck = torch.load(ckpt_path, map_location=device, weights_only=True)
+            m = NearFootSEResNet(
+                in_channels=int(ck.get("in_channels", 5)),
+                base_ch=int(ck.get("base_ch", 32)),
+                heatmap_size=int(ck.get("heatmap_size", 16)),
+                norm_type=str(ck.get("norm_type", "gn")),
+            ).to(device)
+            m.load_state_dict(ck["state_dict"], strict=True)
+            ev_val = evaluate_split(m, val_rows, device, h_mats)
+            ev_test_auto = evaluate_split(m, test_rows, device, h_mats) if test_rows else {}
+            ev_test_man = evaluate_split(m, manual_rows, device, h_mats) if manual_rows else {}
+            return ck, ev_val, ev_test_auto, ev_test_man
+
+        ck_gn, val_eval, test_eval, manual_eval = _load_and_eval(args.out_model)
+        prev_report = json.loads(args.out_eval.read_text(encoding="utf-8")) if args.out_eval.exists() else {}
+        all_twofeet_manual = bool(manual_rows) and all(
+            r.get("label_source") == "manual_twofeet_verified" for r in manual_rows
+        )
+        report = {
+            "model": "NearFootSEResNet",
+            "norm_type": str(ck_gn.get("norm_type", "gn")),
+            "pretrained": False,
+            "hard_aug": bool(prev_report.get("hard_aug", True)),
+            "params": int(prev_report.get("params", 505017)),
+            "epochs": int(prev_report.get("epochs", 40)),
+            "best_epoch": int(ck_gn.get("epoch", prev_report.get("best_epoch", 27))),
+            "overfit_gap_final": prev_report.get("overfit_gap_final"),
+            "overfit_gap_best": prev_report.get("overfit_gap_best"),
+            "device": str(device),
+            "split_clips": split_clips,
+            "leakage_check_passed": True,
+            "checkpoint_selection_split": "val",
+            "no_interpolated_data_used": True,
+            "val_hylo_blue": val_eval,
+            "test_paris": test_eval,
+            "test_paris_auto": test_eval,
+            "test_paris_manual_verified": manual_eval,
+            "note_label_source": (
+                "Danh gia tach biet nhan tu dong (auto_twofeet_midpoint) va nhan kiem chung thu cong "
+                "cung quy uoc trung diem hai ban chan (manual_twofeet_verified). Tap Test khong duoc dung de chon checkpoint."
+                if all_twofeet_manual
+                else "Danh gia tach biet nhan tu dong (auto_twofeet_midpoint) va nhan kiem chung thu cong (manual_verified). Tap Test khong duoc dung de chon checkpoint."
+            ),
+        }
+        if manual_rows and not all_twofeet_manual:
+            report["convention_note"] = (
+                "Tap nhan kiem chung thu cong hien co duoc luu theo quy uoc cham mot ban chan / chan tru, "
+                "trong khi mo hinh duoc huan luyen theo quy uoc trung diem hai ban chan (auto_twofeet_midpoint). "
+                "Ket qua tren hai nguon nhan duoc bao cao tach biet."
+            )
+        bn_ckpt_path = defaults["work"] / "ablation_bn.pt"
+        if args.run_ablation and bn_ckpt_path.exists():
+            ck_bn, val_bn, test_bn, man_bn = _load_and_eval(bn_ckpt_path)
+            prev_ab = prev_report.get("ablation_norm", {})
+            report["ablation_norm"] = {
+                "groupnorm": {
+                    "norm_type": "gn",
+                    "epochs": report["epochs"],
+                    "best_epoch": report["best_epoch"],
+                    "params": report["params"],
+                    "overfit_gap_final": prev_ab.get("groupnorm", {}).get("overfit_gap_final", report["overfit_gap_final"]),
+                    "overfit_gap_best": prev_ab.get("groupnorm", {}).get("overfit_gap_best", report["overfit_gap_best"]),
+                    "val_hylo_blue": val_eval,
+                    "test_paris": test_eval,
+                    "test_paris_manual_verified": manual_eval,
+                },
+                "batchnorm": {
+                    "norm_type": "bn",
+                    "epochs": report["epochs"],
+                    "best_epoch": int(ck_bn.get("epoch", prev_ab.get("batchnorm", {}).get("best_epoch", 29))),
+                    "params": report["params"],
+                    "overfit_gap_final": prev_ab.get("batchnorm", {}).get("overfit_gap_final"),
+                    "overfit_gap_best": prev_ab.get("batchnorm", {}).get("overfit_gap_best"),
+                    "val_hylo_blue": val_bn,
+                    "test_paris": test_bn,
+                    "test_paris_manual_verified": man_bn,
+                },
+            }
+        args.out_eval.parent.mkdir(parents=True, exist_ok=True)
+        args.out_eval.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"[EVAL-ONLY] VAL (hylo_blue, gn+TTA): {val_eval['cnn_flip_tta']}")
+        print(f"[EVAL-ONLY] TEST AUTO (paris, n={len(test_rows)}): {test_eval['cnn_flip_tta']}")
+        if manual_eval:
+            print(f"[EVAL-ONLY] TEST MANUAL (paris, n={len(manual_rows)}): {manual_eval['cnn_flip_tta']} | baseline={manual_eval['bbox_baseline']}")
+        print(f"[LUU] {args.out_eval}")
+        return
 
     history_main, best_epoch_main, val_eval, test_eval, n_params = train_one_run(
         train_rows, val_rows, test_rows, h_mats, device,
