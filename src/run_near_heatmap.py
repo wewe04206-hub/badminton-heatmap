@@ -702,19 +702,6 @@ def render_demo_video(
     all_ys = [float(r["y_m"]) for r in valid_rows]
     all_ts = [float(r["time_sec"]) for r in valid_rows]
 
-    intro = _make_slide(
-        (w, h),
-        "BẢN ĐỒ NHIỆT VĐV CẦU LÔNG — SÂN GẦN",
-        [
-            "Môn học: Nhập môn Trí Tuệ Nhân Tạo — ĐH Công nghệ Kỹ thuật TP.HCM",
-            "Phạm vi: 1 VĐV sân gần (Y: 6.70–13.40 m) | Sân chuẩn BWF 6.10 × 13.40 m",
-            f"Mô hình: NearFootSEResNet ({summary['model_params']:,} tham số, Kalman 2D + tách bật nhảy)",
-            f"Trận kiểm thử: {summary['video_name']} ({summary['active_time_sec']:.1f}s hoạt động / {summary['analyzed_span_sec']:.1f}s)",
-        ],
-    )
-    for _ in range(int(out_fps * 5)):
-        writer.write(intro)
-
     cap = cv2.VideoCapture(str(video_path))
     in_fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
     start_f = int(demo_start_sec * in_fps)
