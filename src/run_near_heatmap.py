@@ -805,6 +805,44 @@ def render_demo_video(
         tmp_raw.replace(out_mp4)
 
 
+def _build_two_stage_breakdown(stats: dict, reject_counts: dict) -> dict:
+    """Tong hop so lieu tach bach theo kien truc hai giai doan (Stage 1 -> Stage 2 -> End-to-End)."""
+    total_f = int(stats["total_sampled_frames"])
+    r_cut = int(reject_counts.get("camera_cut", 0))
+    r_shift = int(reject_counts.get("camera_shift", 0))
+    r_no_p = int(reject_counts.get("no_player", 0))
+    r_multi = int(reject_counts.get("multi_blob", 0))
+    r_out = int(reject_counts.get("out_of_near_court", 0))
+    r_outlier = int(reject_counts.get("outlier", 0))
+
+    s1_detected = max(0, total_f - (r_cut + r_shift + r_no_p + r_multi))
+    s2_in_court = max(0, s1_detected - r_out)
+    return {
+        "stage1_player_detection": {
+            "total_frames": total_f,
+            "detected_frames": s1_detected,
+            "detection_rate_pct": round(s1_detected / max(1, total_f) * 100.0, 2),
+            "rejected_no_player": r_no_p,
+            "rejected_multi_blob": r_multi,
+            "rejected_camera_cut": r_cut,
+            "rejected_camera_shift": r_shift,
+        },
+        "stage2_foot_localization": {
+            "input_player_crops": s1_detected,
+            "in_court_raw_points": s2_in_court,
+            "in_court_rate_pct": round(s2_in_court / max(1, s1_detected) * 100.0, 2),
+            "rejected_out_of_near_court": r_out,
+        },
+        "end_to_end_tracking": {
+            "kalman_outliers_filtered": r_outlier,
+            "valid_points": int(stats["valid_points"]),
+            "floor_contact_points": int(stats["floor_contact_points"]),
+            "coverage_pct": float(stats["coverage_pct"]),
+            "floor_coverage_pct": float(stats["floor_coverage_pct"]),
+        },
+    }
+
+
 def run_analysis(
     video_path: Path,
     court_config_path: Path,
@@ -1081,6 +1119,7 @@ def run_analysis(
         "raw_lost_time_sec": stats["raw_lost_time_sec"],
         "lost_time_sec": stats["lost_time_sec"],
         "reject_counts": reject_counts,
+        "two_stage_breakdown": _build_two_stage_breakdown(stats, reject_counts),
         "postprocess": {
             "kalman_2d": True,
             "accel_gating": True,

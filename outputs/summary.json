@@ -256,5 +256,29 @@
     "torch": "2.16.0+cpu",
     "device": "cpu"
   },
-  "runtime_sec": 453.45
+  "runtime_sec": 453.45,
+  "two_stage_breakdown": {
+    "stage1_player_detection": {
+      "total_frames": 3000,
+      "detected_frames": 2888,
+      "detection_rate_pct": 96.27,
+      "rejected_no_player": 111,
+      "rejected_multi_blob": 1,
+      "rejected_camera_cut": 0,
+      "rejected_camera_shift": 0
+    },
+    "stage2_foot_localization": {
+      "input_player_crops": 2888,
+      "in_court_raw_points": 2879,
+      "in_court_rate_pct": 99.69,
+      "rejected_out_of_near_court": 9
+    },
+    "end_to_end_tracking": {
+      "kalman_outliers_filtered": 53,
+      "valid_points": 2869,
+      "floor_contact_points": 2587,
+      "coverage_pct": 95.63,
+      "floor_coverage_pct": 86.23
+    }
+  }
 }
