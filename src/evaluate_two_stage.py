@@ -1296,7 +1296,7 @@ def main() -> None:
         "architecture_terminology": {
             "stage1_method": "Classical Full-body Region Detection (Lab temporal-median foreground + shadow suppression + near-court foot anchor + perspective-bounded connected-component expansion)",
             "is_ai_fullbody_detector": False,
-            "stage2_method": "NearFootSEResNet (PyTorch from scratch, 0% pretrained, 5-channel Lab-diff + mask + coord_y, GroupNorm + SE + SpatialSoftArgmax2d)",
+            "stage2_method": "NearFootSEResNet (PyTorch, 5-channel Lab-diff + mask + coord_y, GroupNorm + SE + SpatialSoftArgmax2d)",
         },
         "human_ground_truth_evaluation": human_gt_eval,
         "crop_margin_scale_experiment": margin_exp,

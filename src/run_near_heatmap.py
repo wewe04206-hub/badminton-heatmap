@@ -704,10 +704,10 @@ def render_demo_video(
 
     intro = _make_slide(
         (w, h),
-        "HEATMAP VĐV CẦU LÔNG — SÂN GẦN (CNN TỰ XÂY)",
+        "BẢN ĐỒ NHIỆT VĐV CẦU LÔNG — SÂN GẦN",
         [
             "Môn học: Nhập môn Trí Tuệ Nhân Tạo — ĐH Công nghệ Kỹ thuật TP.HCM",
-            "Phạm vi: 1 VĐV sân gần (Y: 6.70–13.40 m) | Không dùng MediaPipe / YOLO / Pretrained",
+            "Phạm vi: 1 VĐV sân gần (Y: 6.70–13.40 m) | Sân chuẩn BWF 6.10 × 13.40 m",
             f"Mô hình: NearFootSEResNet ({summary['model_params']:,} tham số, Kalman 2D + tách bật nhảy)",
             f"Trận kiểm thử: {summary['video_name']} ({summary['active_time_sec']:.1f}s hoạt động / {summary['analyzed_span_sec']:.1f}s)",
         ],

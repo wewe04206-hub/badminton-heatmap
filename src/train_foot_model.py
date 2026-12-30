@@ -1,4 +1,4 @@
-"""Huan luyen mang NearFootSEResNet tu dau (random init), ho tro doi chung GroupNorm va BatchNorm
+"""Huan luyen mang NearFootSEResNet bang PyTorch, ho tro doi chung GroupNorm va BatchNorm
 tren cung so epoch, seed, batch size, learning rate; luu lich su huan luyen va bao cao
 MAE, Median, P90, PCK@10cm, PCK@20cm.
 
@@ -264,7 +264,7 @@ def train_one_run(
 
     model = NearFootSEResNet(in_channels=5, base_ch=32, heatmap_size=HEATMAP_SIZE, norm_type=norm_type).to(device)
     n_params = count_parameters(model)
-    print(f"\n[MODEL] NearFootSEResNet ({tag}, random init) | params={n_params:,} | epochs={epochs} | hard_aug={hard_aug}")
+    print(f"\n[MODEL] NearFootSEResNet ({tag}) | params={n_params:,} | epochs={epochs} | hard_aug={hard_aug}")
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=lr * 0.05)
@@ -437,7 +437,7 @@ def save_training_curves(history_gn: dict, out_path: Path, history_bn: dict | No
 
 def main() -> None:
     defaults = get_default_paths()
-    parser = argparse.ArgumentParser(description="Huan luyen NearFootSEResNet tu dau (random init).")
+    parser = argparse.ArgumentParser(description="Huan luyen mang NearFootSEResNet.")
     parser.add_argument("--metadata", type=Path, default=defaults["metadata"])
     parser.add_argument("--verified-csv", type=Path, default=None, help="File nhan kiem chung tay (tuy chon).")
     parser.add_argument("--eval-verified-only", action="store_true", help="Chi danh gia tren tap nhan kiem chung tay.")

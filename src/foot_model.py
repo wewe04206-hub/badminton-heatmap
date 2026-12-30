@@ -1,5 +1,4 @@
-"""Mang CNN tu viet bang PyTorch thuan (random init, khong dung pretrained) de du doan
-diem tiep dat giua hai ban chan cua VDV san gan.
+"""Mang CNN viet bang PyTorch du doan diem tiep dat giua hai ban chan cua VDV san gan.
 
 Dau vao 5 kenh it phu thuoc mau san (court-invariant):
     0: |Delta L| / 255.0   (chenh lech do sang voi nen trung vi)
@@ -118,7 +117,7 @@ class SpatialSoftArgmax2d(nn.Module):
 
 
 class NearFootSEResNet(nn.Module):
-    """Mang Residual Encoder + Spatial Soft-Argmax nhe (505,017 tham so) tu khoi tao ngau nhien."""
+    """Mang Residual Encoder + Spatial Soft-Argmax (505,017 tham so)."""
 
     def __init__(self, in_channels: int = 5, base_ch: int = 32, heatmap_size: int = 16, norm_type: str = "gn") -> None:
         super().__init__()
@@ -144,7 +143,7 @@ class NearFootSEResNet(nn.Module):
         self._init_weights()
 
     def _init_weights(self) -> None:
-        """Khoi tao ngau nhien trong so bang Kaiming Normal (khong dung pretrained)."""
+        """Khoi tao trong so theo phan phoi Kaiming Normal."""
         for m in self.modules():
             if isinstance(m, nn.Conv2d):
                 nn.init.kaiming_normal_(m.weight, mode="fan_out", nonlinearity="relu")
