@@ -34,7 +34,7 @@ Quy trình xử lý gồm bốn bước:
 
 ## Tài liệu và kết quả trong kho mã nguồn
 
-- **Báo cáo PDF (đen trắng, 8 trang):** [docs/Bao_Cao_Heatmap_Cau_Long.pdf](docs/Bao_Cao_Heatmap_Cau_Long.pdf) ([bản Word](docs/Bao_Cao_Heatmap_Cau_Long.docx))
+- **Báo cáo PDF (8 trang):** [docs/Bao_Cao_Heatmap_Cau_Long.pdf](docs/Bao_Cao_Heatmap_Cau_Long.pdf) ([bản Word](docs/Bao_Cao_Heatmap_Cau_Long.docx))
 - **Video demo (95 giây):** [outputs/demo_near_court.mp4](outputs/demo_near_court.mp4)
 - **Trọng số mô hình:** [models/near_foot_cnn.pt](models/near_foot_cnn.pt) (~2 MB)
 - **Kết quả kiểm thử:** [outputs/scenario_tests/test_report.json](outputs/scenario_tests/test_report.json)

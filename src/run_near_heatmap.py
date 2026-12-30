@@ -530,7 +530,7 @@ def render_trajectory_map(timeline: list[dict], out_path: Path) -> None:
 
 
 def export_analysis_pdf(summary: dict, out_dir: Path, pdf_path: Path) -> None:
-    """Xuat bao cao tom tat PDF don sac nen trang cho video vua phan tich."""
+    """Xuat bao cao tom tat PDF nen trang chu den kem hinh heatmap co mau cho video vua phan tich."""
     plt.rcParams["font.family"] = "Times New Roman"
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
     with PdfPages(str(pdf_path)) as pdf:
@@ -563,9 +563,9 @@ def export_analysis_pdf(summary: dict, out_dir: Path, pdf_path: Path) -> None:
 
         ov_p = out_dir / "near_heatmap_panel.png"
         if ov_p.exists():
-            im_ov = np.array(Image.open(ov_p).convert("L"))
+            im_ov = np.array(Image.open(ov_p).convert("RGB"))
             ax_im = fig.add_axes([0.06, 0.08, 0.88, 0.42])
-            ax_im.imshow(im_ov, cmap="gray", vmin=0, vmax=255)
+            ax_im.imshow(im_ov)
             ax_im.axis("off")
         pdf.savefig(fig, facecolor="#ffffff")
         plt.close(fig)
@@ -579,7 +579,7 @@ def export_analysis_pdf(summary: dict, out_dir: Path, pdf_path: Path) -> None:
                 fig2 = plt.figure(figsize=(11.0, 6.2))
                 fig2.patch.set_facecolor("#ffffff")
                 ax2 = fig2.add_axes([0.04, 0.04, 0.92, 0.88])
-                ax2.imshow(np.array(Image.open(fp).convert("L")), cmap="gray", vmin=0, vmax=255)
+                ax2.imshow(np.array(Image.open(fp).convert("RGB")))
                 ax2.axis("off")
                 ax2.set_title(title, fontsize=12.5, fontweight="bold", color="#000000")
                 pdf.savefig(fig2, facecolor="#ffffff")
