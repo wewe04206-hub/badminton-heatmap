@@ -1,8 +1,8 @@
-"""Huan luyen mang NearFootSEResNet tu dau (random init), ho tro ablation cong bang
-GroupNorm vs BatchNorm (cung so epoch, seed, batch size, learning rate), theo doi overfitting,
-luu lich su huan luyen va bao cao day du MAE / Median / P90 / PCK@10cm / PCK@20cm.
+"""Huan luyen mang NearFootSEResNet tu dau (random init), ho tro doi chung GroupNorm va BatchNorm
+tren cung so epoch, seed, batch size, learning rate; luu lich su huan luyen va bao cao
+MAE, Median, P90, PCK@10cm, PCK@20cm.
 
-Danh gia theo Leave-One-Court-Out (TUYET DOI khong dung tap Test de dieu chinh mo hinh):
+Phan chia Leave-One-Court-Out (khong dung tap Test de chon checkpoint):
     - Train: japan, korea, china
     - Val:   hylo_blue (san xanh duong chua tung thay khi train)
     - Test:  paris (tran doc lap)
@@ -333,7 +333,7 @@ def train_one_run(
         history["val_pck_10cm"].append(va_m["pck_10cm"])
         history["val_pck_20cm"].append(va_m["pck_20cm"])
 
-        # Chi chon checkpoint tot nhat dua tren VAL (TUYET DOI khong dung Test)
+        # Chi chon checkpoint tot nhat dua tren tap Val (khong dung tap Test)
         if va_m["mean_frame_px"] < best_val_px:
             best_val_px = va_m["mean_frame_px"]
             torch.save(
@@ -605,7 +605,7 @@ def main() -> None:
     if args.run_ablation:
         bn_ckpt_path = args.out_model.parent.parent / "data" / "ablation_bn.pt"
         bn_ckpt_path = defaults["work"] / "ablation_bn.pt"
-        # Ablation CONG BANG: dung DUNG cung so epochs, batch_size, lr, seed
+        # Doi chung GroupNorm vs BatchNorm tren cung so epochs, batch_size, lr va seed
         history_bn, best_epoch_bn, val_eval_bn, test_eval_bn, n_params_bn = train_one_run(
             train_rows, val_rows, test_rows, h_mats, device,
             norm_type="bn", epochs=args.epochs, batch_size=args.batch_size,

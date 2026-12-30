@@ -144,7 +144,7 @@ class NearFootSEResNet(nn.Module):
         self._init_weights()
 
     def _init_weights(self) -> None:
-        """Khoi tao ngau nhien (Kaiming Normal) tu dau, tuyet doi khong dung pretrained."""
+        """Khoi tao ngau nhien trong so bang Kaiming Normal (khong dung pretrained)."""
         for m in self.modules():
             if isinstance(m, nn.Conv2d):
                 nn.init.kaiming_normal_(m.weight, mode="fan_out", nonlinearity="relu")

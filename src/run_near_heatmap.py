@@ -530,8 +530,8 @@ def render_trajectory_map(timeline: list[dict], out_path: Path) -> None:
 
 
 def export_analysis_pdf(summary: dict, out_dir: Path, pdf_path: Path) -> None:
-    """Xuat bao cao tom tat PDF (tu dong cho bat ky video nao vua phan tich trong GUI/CLI)."""
-    plt.rcParams["font.family"] = "Segoe UI"
+    """Xuat bao cao tom tat PDF don sac nen trang cho video vua phan tich."""
+    plt.rcParams["font.family"] = "Times New Roman"
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
     with PdfPages(str(pdf_path)) as pdf:
         fig = plt.figure(figsize=(8.27, 11.69))
@@ -546,28 +546,28 @@ def export_analysis_pdf(summary: dict, out_dir: Path, pdf_path: Path) -> None:
             f"Homography: {hv.get('status', 'N/A')} | Sai số nửa sân gần: {hv.get('near_mean_error_cm', 'N/A')} cm",
             f"Thời lượng phân tích: {summary.get('analyzed_span_sec', 0):.2f} s  (FPS mẫu: {summary.get('sample_fps', 5.0)})",
             f"Hoạt động: {summary.get('active_time_sec', 0):.2f} s  +  Mất dấu: {summary.get('lost_time_sec', 0):.2f} s  =  {summary.get('analyzed_span_sec', 0):.2f} s",
-            f"  • Tiếp đất (ground_contact): {summary.get('ground_contact_time_sec', 0):.2f} s ({summary.get('ground_contact_count', 0)} mẫu)",
-            f"  • Nội suy ngắn (interpolated): {summary.get('interpolated_time_sec', 0):.2f} s ({summary.get('interpolated_count', 0)} mẫu)",
-            f"  • Bật nhảy (airborne, tách khỏi sàn): {summary.get('airborne_time_sec', 0):.2f} s ({summary.get('airborne_count', 0)} mẫu / {summary.get('airborne_events_count', 0)} lần)",
-            f"  • Không chắc chắn (uncertain): {summary.get('uncertain_time_sec', 0):.2f} s ({summary.get('uncertain_count', 0)} mẫu)",
+            f"  - Tiếp đất (ground_contact): {summary.get('ground_contact_time_sec', 0):.2f} s ({summary.get('ground_contact_count', 0)} mẫu)",
+            f"  - Nội suy ngắn (interpolated): {summary.get('interpolated_time_sec', 0):.2f} s ({summary.get('interpolated_count', 0)} mẫu)",
+            f"  - Bật nhảy (airborne, tách khỏi sàn): {summary.get('airborne_time_sec', 0):.2f} s ({summary.get('airborne_count', 0)} mẫu / {summary.get('airborne_events_count', 0)} lần)",
+            f"  - Không chắc chắn (uncertain): {summary.get('uncertain_time_sec', 0):.2f} s ({summary.get('uncertain_count', 0)} mẫu)",
             f"Độ bao phủ hoạt động: {summary.get('coverage_pct', 0):.2f}%  |  Bao phủ mặt sân: {summary.get('floor_coverage_pct', 0):.2f}%",
             f"Quãng đường: {summary.get('total_distance_m', 0):.2f} m  |  Tốc độ TB: {summary.get('mean_speed_mps', 0):.2f} m/s  |  Max lọc: {summary.get('max_speed_mps_filtered', 0):.2f} m/s",
             f"Vị trí trung bình: {summary.get('mean_position_m', [0, 0])}  |  Ô chính: {summary.get('top_zone', {}).get('zone', 'N/A')} ({summary.get('top_zone', {}).get('pct', 0):.2f}%)",
             f"Môi trường: {env.get('device', 'cpu').upper()} | PyTorch {env.get('torch', '')} | Thời gian chạy: {summary.get('runtime_sec', 0):.2f} s",
         ]
-        ax.text(0.0, 0.96, "BÁO CÁO PHÂN TÍCH HEATMAP CẦU LÔNG", fontsize=16, fontweight="bold", color="#0f3a5b", va="top")
+        ax.text(0.0, 0.96, "BÁO CÁO PHÂN TÍCH BẢN ĐỒ NHIỆT CẦU LÔNG", fontsize=15, fontweight="bold", color="#000000", va="top")
         y = 0.90
         for ln in lines:
-            ax.text(0.0, y, ln, fontsize=10.2, color="#1e293b", va="top")
+            ax.text(0.0, y, ln, fontsize=10.2, color="#000000", va="top")
             y -= 0.032
 
         ov_p = out_dir / "near_heatmap_panel.png"
         if ov_p.exists():
-            im_ov = np.array(Image.open(ov_p).convert("RGB"))
+            im_ov = np.array(Image.open(ov_p).convert("L"))
             ax_im = fig.add_axes([0.06, 0.08, 0.88, 0.42])
-            ax_im.imshow(im_ov)
+            ax_im.imshow(im_ov, cmap="gray", vmin=0, vmax=255)
             ax_im.axis("off")
-        pdf.savefig(fig)
+        pdf.savefig(fig, facecolor="#ffffff")
         plt.close(fig)
 
         for fname, title in (
@@ -577,11 +577,12 @@ def export_analysis_pdf(summary: dict, out_dir: Path, pdf_path: Path) -> None:
             fp = out_dir / fname
             if fp.exists():
                 fig2 = plt.figure(figsize=(11.0, 6.2))
+                fig2.patch.set_facecolor("#ffffff")
                 ax2 = fig2.add_axes([0.04, 0.04, 0.92, 0.88])
-                ax2.imshow(np.array(Image.open(fp).convert("RGB")))
+                ax2.imshow(np.array(Image.open(fp).convert("L")), cmap="gray", vmin=0, vmax=255)
                 ax2.axis("off")
-                ax2.set_title(title, fontsize=13, fontweight="bold", color="#0f3a5b")
-                pdf.savefig(fig2)
+                ax2.set_title(title, fontsize=12.5, fontweight="bold", color="#000000")
+                pdf.savefig(fig2, facecolor="#ffffff")
                 plt.close(fig2)
 
 

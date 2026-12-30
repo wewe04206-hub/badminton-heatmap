@@ -1,12 +1,12 @@
 """Theo doi quy dao VDV san gan:
-- Kalman Filter 2D co kiem tra van toc + gia toc + chong khoa chet (anti-lockout).
-- Phan loai ro rang tung frame: ground_contact | interpolated | airborne | uncertain | lost.
-- Noi suy che khuat ngan CO BAO VE: khong noi suy qua khoang dai, camera cut/shift hoac pha doi huong manh (>110 do).
-- Phan hoach thoi gian CHINH XAC tren [0, target_duration_sec):
-    * Video 600s -> dung 5 khoang 2 phut (0-2, 2-4, 4-6, 6-8, 8-10 phut), KHONG co khoang 10-12 phut.
-    * active_time_sec + lost_time_sec == analyzed_span_sec (600.0s).
-    * Chi cong ground_contact & interpolated vao heatmap mat san va bang 3x3;
-      KHONG cong airborne, uncertain hay lost vao bat ky vung 3x3 nao.
+- Kalman Filter 2D co kiem tra van toc, gia toc va tu dat lai sau nhieu lan tu choi lien tiep.
+- Phan loai trang thai tung khung hinh: ground_contact | interpolated | airborne | uncertain | lost.
+- Noi suy khoang mat dau ngan, bo qua khoang dai, camera cut/shift hoac pha doi huong >110 do.
+- Phan hoach thoi gian theo timestamp tren [0, target_duration_sec):
+    * Video 600s gom dung 5 khoang 2 phut (0-2, 2-4, 4-6, 6-8, 8-10 phut).
+    * active_time_sec + lost_time_sec == analyzed_span_sec.
+    * Chi cong ground_contact va interpolated vao heatmap mat san va bang 3x3;
+      tach rieng airborne, uncertain va lost.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ class NearCourtKalman2D:
 
     An toan voi highlight/jump-cut:
         - Kiem tra ca buoc nhay innovation (van toc) va gia toc dot ngot.
-        - KHONG cap nhat self.x/self.P/self.last_t khi tu choi 1 outlier don le.
+        - Khong cap nhat self.x/self.P/self.last_t khi tu choi 1 outlier don le.
         - Neu >= max_consecutive_rejects khung lien tiep bi tu choi (hoac dt > 1.2s),
           tu dong reset tai vi tri moi thay vi khoa chet quy dao.
     """
@@ -102,7 +102,7 @@ class NearCourtKalman2D:
 
         accel_reject = (self.updates_count >= 2) and (0.05 <= dt <= 0.55) and (implied_accel > max_accel_mps2)
         if innov > gate or accel_reject:
-            # KHONG ghi de self.x / self.P / self.last_t khi tu choi outlier don le
+            # Khong ghi de trang thai bo loc khi tu choi outlier don le
             self.consecutive_rejects += 1
             return False, pred_x, pred_y, innov, round(implied_accel, 2)
 

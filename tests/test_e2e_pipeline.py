@@ -1,7 +1,7 @@
-"""Nhom B — True End-to-End Pipeline Testing:
-Chay lai TRUC TIEP pipeline tu video goc vao thu muc tam rieng biet (TUYET DOI khong dung lai CSV cu).
+"""Nhom B — End-to-End Pipeline Testing:
+Chay truc tiep pipeline tu video goc vao thu muc tam rieng biet (khong dung lai CSV cu).
 
-Ho tro bien moi truong `BADMINTON_VIDEO_DIR` de chi toi thu muc chua video khi chay tren may khac.
+Ho tro bien moi truong `BADMINTON_VIDEO_DIR` de chi dinh thu muc chua video khi chay tren may khac.
 """
 
 from __future__ import annotations

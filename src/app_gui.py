@@ -1,14 +1,12 @@
-"""Giao dien Desktop toi gian (Tkinter) cho du an Badminton Heatmap (NearFootSEResNet).
+"""Giao dien Desktop (Tkinter) cho he thong phan tich ban do nhiet cau long san gan.
 
-Tinh nang (tat ca nut deu ket noi truc tiep voi ma nguon thuc):
-    - Chon video & kiem tra thong so video
-    - Hieu chuan san tu dong hoac thu cong (luu cau hinh rieng theo ten video)
-    - Chon/kiem tra model (.pt) tren CPU/GPU
-    - Chay phan tich trong luong nen (khong treo giao dien), co thanh tien trinh & nut Dung
-    - Xem vi tri VDV truc tiep tren tung khung hinh video (keo thanh truot)
-    - Xem cac loai ban do nhiet (Tong quan, Tong hop 10 phut, Luoi 3x3, Khoang 2 phut, Quy dao)
-    - Xem bang thong ke 3x3, thoi gian hoat dong/mat dau, do bao phu, bat nhay, sai so Homography
-    - Xuat tron goi CSV, hinh anh va bao cao PDF/Word ra thu muc nguoi dung chon
+Cac chuc nang chinh:
+    - Chon va kiem tra thong so video dau vao
+    - Hieu chuan 4 goc san BWF tu dong hoac thu cong (luu cau hinh theo ten video)
+    - Chon va kiem tra tep trong so PyTorch (.pt) tren CPU/GPU
+    - Chay phan tich tren luong nen kem thanh tien trinh va nut dung
+    - Xem vi tri VDV tren tung khung hinh va chuyen nhanh toi frame bat nhay / mat dau
+    - Xem ban do nhiet, bang thong ke luoi 3x3 va xuat bo ket qua (CSV, anh, PDF, video)
 """
 
 from __future__ import annotations
@@ -44,10 +42,10 @@ from run_near_heatmap import export_analysis_pdf, run_analysis
 class BadmintonHeatmapApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
-        self.root.title("Badminton Heatmap — Phân tích VĐV sân gần")
+        self.root.title("Phân tích bản đồ nhiệt cầu lông — Sân gần")
         self.root.geometry("1220x740")
         self.root.minsize(1000, 620)
-        self.root.configure(bg="#f1f5f9")
+        self.root.configure(bg="#f0f0f0")
 
         self.defaults = get_default_paths()
         self.video_path: Path | None = None
@@ -74,24 +72,23 @@ class BadmintonHeatmapApp:
             style.theme_use("clam")
         except tk.TclError:
             pass
-        style.configure("TFrame", background="#f1f5f9")
+        style.configure("TFrame", background="#f0f0f0")
         style.configure("Card.TFrame", background="#ffffff", relief="solid", borderwidth=1)
-        style.configure("TLabel", background="#ffffff", foreground="#1e293b", font=("Segoe UI", 9))
-        style.configure("Header.TLabel", background="#0f172a", foreground="#f8fafc", font=("Segoe UI", 12, "bold"))
-        style.configure("Title.TLabel", background="#ffffff", foreground="#0f3a5b", font=("Segoe UI", 9, "bold"))
-        style.configure("Muted.TLabel", background="#ffffff", foreground="#475569", font=("Segoe UI", 8))
+        style.configure("TLabel", background="#ffffff", foreground="#111111", font=("Segoe UI", 9))
+        style.configure("Header.TLabel", background="#ffffff", foreground="#111111", font=("Segoe UI", 11, "bold"))
+        style.configure("Title.TLabel", background="#ffffff", foreground="#111111", font=("Segoe UI", 9, "bold"))
+        style.configure("Muted.TLabel", background="#ffffff", foreground="#4a4a4a", font=("Segoe UI", 8))
         style.configure("TButton", font=("Segoe UI", 9), padding=5)
-        style.configure("Primary.TButton", background="#0f3a5b", foreground="#ffffff", font=("Segoe UI", 9, "bold"), padding=6)
-        style.map("Primary.TButton", background=[("active", "#1d4ed8"), ("disabled", "#94a3b8")])
-        style.configure("TNotebook", background="#f1f5f9")
-        style.configure("TNotebook.Tab", font=("Segoe UI", 9, "bold"), padding=(12, 6))
+        style.configure("Primary.TButton", background="#2b2b2b", foreground="#ffffff", font=("Segoe UI", 9, "bold"), padding=6)
+        style.map("Primary.TButton", background=[("active", "#444444"), ("disabled", "#a3a3a3")])
+        style.configure("TNotebook", background="#f0f0f0")
+        style.configure("TNotebook.Tab", font=("Segoe UI", 9), padding=(12, 6))
 
     def _build_layout(self) -> None:
-        # Thanh tieu de tren cung (toi gian, sach se)
-        bar = tk.Frame(self.root, bg="#0f172a", height=44)
+        bar = tk.Frame(self.root, bg="#ffffff", height=38, highlightthickness=1, highlightbackground="#d0d0d0")
         bar.pack(fill=tk.X, side=tk.TOP)
         bar.pack_propagate(False)
-        ttk.Label(bar, text="  Badminton Heatmap  |  NearFootSEResNet (PyTorch, 0% Pretrained)", style="Header.TLabel").pack(side=tk.LEFT, padx=8)
+        ttk.Label(bar, text="Phân tích bản đồ nhiệt VĐV cầu lông sân gần (NearFootSEResNet)", style="Header.TLabel").pack(side=tk.LEFT, padx=12)
 
         main = ttk.Frame(self.root, padding=10)
         main.pack(fill=tk.BOTH, expand=True)
@@ -154,43 +151,39 @@ class BadmintonHeatmapApp:
         ttk.Button(left, text="Xuất CSV, ảnh & báo cáo...", command=self.on_export_bundle).pack(fill=tk.X, pady=(0, 4))
         ttk.Button(left, text="Tải lại kết quả hiện có", command=self.load_existing_outputs).pack(fill=tk.X)
 
-        # Nhat ky gon o duoi cung cot trai
         ttk.Label(left, text="Nhật ký:", style="Muted.TLabel").pack(anchor="w", pady=(8, 2))
-        self.txt_log = tk.Text(left, height=7, font=("Consolas", 8), bg="#f8fafc", fg="#1e293b", relief="solid", borderwidth=1)
+        self.txt_log = tk.Text(left, height=7, font=("Consolas", 8), bg="#fafafa", fg="#111111", relief="solid", borderwidth=1)
         self.txt_log.pack(fill=tk.BOTH, expand=True)
 
-        # Cot phai: 3 tab xem ket qua
         right = ttk.Notebook(main)
         right.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         self.notebook = right
 
-        # Tab 1: Xem video & vi tri VDV
         self.tab_video = ttk.Frame(right, style="Card.TFrame", padding=8)
-        right.add(self.tab_video, text="  Xem vị trí VĐV  ")
-        self.lbl_video_canvas = tk.Label(self.tab_video, text="Chọn video để xem từng khung hình và tọa độ VĐV.", bg="#0f172a", fg="#e2e8f0", font=("Segoe UI", 10))
+        right.add(self.tab_video, text="Xem vị trí VĐV")
+        self.lbl_video_canvas = tk.Label(self.tab_video, text="Chọn video để xem từng khung hình và tọa độ VĐV.", bg="#e8e8e8", fg="#222222", font=("Segoe UI", 9))
         self.lbl_video_canvas.pack(fill=tk.BOTH, expand=True)
         ctrl = ttk.Frame(self.tab_video, style="Card.TFrame")
         ctrl.pack(fill=tk.X, pady=(6, 0))
-        ttk.Button(ctrl, text="◀ Trước", command=lambda: self._step_frame(-1)).pack(side=tk.LEFT, padx=(0, 4))
-        ttk.Button(ctrl, text="Sau ▶", command=lambda: self._step_frame(1)).pack(side=tk.LEFT, padx=(0, 8))
-        ttk.Button(ctrl, text="Bật nhảy ▶", command=lambda: self._jump_next_state("airborne")).pack(side=tk.LEFT, padx=(0, 4))
-        ttk.Button(ctrl, text="Mất dấu ▶", command=lambda: self._jump_next_state("lost")).pack(side=tk.LEFT, padx=(0, 8))
+        ttk.Button(ctrl, text="Trước", command=lambda: self._step_frame(-1)).pack(side=tk.LEFT, padx=(0, 4))
+        ttk.Button(ctrl, text="Sau", command=lambda: self._step_frame(1)).pack(side=tk.LEFT, padx=(0, 8))
+        ttk.Button(ctrl, text="Bật nhảy kế", command=lambda: self._jump_next_state("airborne")).pack(side=tk.LEFT, padx=(0, 4))
+        ttk.Button(ctrl, text="Mất dấu kế", command=lambda: self._jump_next_state("lost")).pack(side=tk.LEFT, padx=(0, 8))
         self.var_frame_idx = tk.IntVar(value=0)
         self.slider_frame = ttk.Scale(ctrl, from_=0, to=0, orient=tk.HORIZONTAL, command=self._on_slider_move)
         self.slider_frame.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 8))
         self.lbl_frame_info = ttk.Label(ctrl, text="0 / 0", style="Muted.TLabel")
         self.lbl_frame_info.pack(side=tk.RIGHT)
 
-        # Tab 2: Heatmap
         self.tab_hm = ttk.Frame(right, style="Card.TFrame", padding=8)
-        right.add(self.tab_hm, text="  Bản đồ nhiệt  ")
+        right.add(self.tab_hm, text="Bản đồ nhiệt")
         hm_top = ttk.Frame(self.tab_hm, style="Card.TFrame")
         hm_top.pack(fill=tk.X, pady=(0, 6))
         ttk.Label(hm_top, text="Chọn biểu đồ:", style="Title.TLabel").pack(side=tk.LEFT, padx=(0, 8))
         self.hm_choices = {
-            "Tổng quan (Khung → Heatmap)": "near_heatmap_overview.png",
+            "Tổng quan (Khung hình -> Heatmap)": "near_heatmap_overview.png",
             "Bản đồ nhiệt & Lưới 3×3": "near_heatmap_panel.png",
-            "Heatmap sân xanh BWF thuần": "near_heatmap_bwf.png",
+            "Heatmap sân BWF": "near_heatmap_bwf.png",
             "Theo từng khoảng 2 phút": "near_heatmap_2min_intervals.png",
             "Bản đồ quỹ đạo di chuyển": "near_trajectory_map.png",
             "Kiểm tra nhanh 8 mẫu (QA)": "qa_samples.jpg",
@@ -201,12 +194,11 @@ class BadmintonHeatmapApp:
         self.cb_hm = ttk.Combobox(hm_top, textvariable=self.var_hm, values=list(self.hm_choices.keys()), state="readonly", width=36)
         self.cb_hm.pack(side=tk.LEFT)
         self.cb_hm.bind("<<ComboboxSelected>>", lambda _e: self._render_selected_heatmap())
-        self.lbl_hm_canvas = tk.Label(self.tab_hm, text="Chưa có ảnh biểu đồ.", bg="#f8fafc", fg="#475569", font=("Segoe UI", 10))
+        self.lbl_hm_canvas = tk.Label(self.tab_hm, text="Chưa có ảnh biểu đồ.", bg="#f5f5f5", fg="#333333", font=("Segoe UI", 9))
         self.lbl_hm_canvas.pack(fill=tk.BOTH, expand=True)
 
-        # Tab 3: Thong ke
         self.tab_stats = ttk.Frame(right, style="Card.TFrame", padding=10)
-        right.add(self.tab_stats, text="  Thống kê & Kiểm định  ")
+        right.add(self.tab_stats, text="Thống kê & Kiểm định")
         self.lbl_kpi = ttk.Label(self.tab_stats, text="Chưa có dữ liệu thống kê.", font=("Segoe UI", 10), justify=tk.LEFT)
         self.lbl_kpi.pack(anchor="w", pady=(0, 10))
         cols = ("zone", "count", "pct", "seconds")
@@ -231,28 +223,28 @@ class BadmintonHeatmapApp:
         if info["ok"]:
             self.lbl_model.configure(
                 text=f"{info['name']} | {info['norm_type'].upper()} | {info['size_mb']} MB | Thiết bị: {info['device'].upper()}",
-                foreground="#0f766e",
+                foreground="#111111",
             )
         else:
-            self.lbl_model.configure(text=info["error"], foreground="#b91c1c")
+            self.lbl_model.configure(text=info["error"], foreground="#8b1e1e")
 
     def on_select_video(self) -> None:
         p = filedialog.askopenfilename(title="Chọn video cầu lông", filetypes=[("Video files", "*.mp4 *.avi *.mov *.mkv"), ("All files", "*.*")])
         if not p:
             return
         self.video_path = Path(p)
-        self.lbl_video.configure(text=self.video_path.name, foreground="#1e293b")
+        self.lbl_video.configure(text=self.video_path.name, foreground="#111111")
         cfg_p = get_video_config_path(self.defaults["configs"], self.video_path)
         if cfg_p.exists():
             self.court_config_path = cfg_p
             self.court_cfg = load_court_config(cfg_p)
             ev = self.court_cfg.get("bwf_checkpoint_eval", {})
             val = self.court_cfg.get("validation", {})
-            self.lbl_calib.configure(text=f"Đã nạp: {cfg_p.name} | {val.get('status', 'OK')} | TB {ev.get('mean_error_px')} px", foreground="#0f766e")
+            self.lbl_calib.configure(text=f"Đã nạp: {cfg_p.name} | {val.get('status', 'OK')} | TB {ev.get('mean_error_px')} px", foreground="#111111")
         else:
             self.court_config_path = None
             self.court_cfg = None
-            self.lbl_calib.configure(text="Chưa có hiệu chuẩn riêng cho video này.", foreground="#b45309")
+            self.lbl_calib.configure(text="Chưa có hiệu chuẩn riêng cho video này.", foreground="#555555")
         self._open_preview_video()
         self._log(f"Da chon video: {self.video_path.name}")
 
@@ -325,7 +317,7 @@ class BadmintonHeatmapApp:
             self.court_cfg = load_court_config(out_json)
             self.lbl_calib.configure(
                 text=f"{out_json.name} | {val['status']} | TB {metrics['mean_error_px']} px ({metrics['mean_error_cm']} cm)",
-                foreground="#0f766e" if val["status"] == "PASS" else "#b45309",
+                foreground="#111111" if val["status"] == "PASS" else "#8b1e1e",
             )
             self.lbl_status.configure(text="Hiệu chuẩn hoàn tất.")
             self._log(f"[OK] Hieu chuan {val['status']} ({metrics['mean_error_cm']} cm) -> {out_json.name}")
@@ -431,9 +423,9 @@ class BadmintonHeatmapApp:
         txt = (
             f"Video: {s.get('video_name')}   |   Xử lý: {s.get('runtime_sec', 0)}s   |   Homography: {hv.get('status', 'N/A')} (nửa sân gần: {hv.get('near_mean_error_cm', 'N/A')} cm)\n"
             f"Thời lượng: {s.get('analyzed_span_sec', 0):.1f}s = Hoạt động {s.get('active_time_sec', 0):.1f}s + Mất dấu {s.get('lost_time_sec', 0):.1f}s (bao phủ {s.get('coverage_pct', 0):.1f}%)\n"
-            f"Tiếp đất: {s.get('ground_contact_time_sec', 0):.1f}s ({s.get('ground_contact_count', s.get('predicted_count', 0)):,})  ·  "
-            f"Nội suy: {s.get('interpolated_time_sec', 0):.1f}s ({s.get('interpolated_count', 0)})  ·  "
-            f"Bật nhảy: {s.get('airborne_time_sec', 0):.1f}s ({s.get('airborne_count', 0)} mẫu / {s.get('airborne_events_count', 0)} lần)  ·  "
+            f"Tiếp đất: {s.get('ground_contact_time_sec', 0):.1f}s ({s.get('ground_contact_count', s.get('predicted_count', 0)):,})  |  "
+            f"Nội suy: {s.get('interpolated_time_sec', 0):.1f}s ({s.get('interpolated_count', 0)})  |  "
+            f"Bật nhảy: {s.get('airborne_time_sec', 0):.1f}s ({s.get('airborne_count', 0)} mẫu / {s.get('airborne_events_count', 0)} lần)  |  "
             f"Không chắc: {s.get('uncertain_time_sec', 0):.1f}s ({s.get('uncertain_count', 0)})\n"
             f"Quãng đường: {s.get('total_distance_m', 0):.1f} m   |   Tốc độ TB: {s.get('mean_speed_mps', 0):.2f} m/s   |   Max lọc: {s.get('max_speed_mps_filtered', 'N/A')} m/s   |   TB: {s.get('mean_position_m', [0, 0])}"
         )

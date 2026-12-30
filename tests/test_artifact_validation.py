@@ -1,7 +1,7 @@
 """Nhom A — Artifact Validation: kiem tra doc lap CSV, JSON, model, anh heatmap va video demo.
 
-LUU Y: Script nay CHI xac thuc tinh toan ven cua file dau ra hien co, KHONG duoc dung
-de tuyen bo pipeline vua chay lai (phai ket hop voi test_e2e_pipeline.py).
+Script nay chi xac thuc tinh toan ven cua tep dau ra hien co, khong thay the cho
+kiem thu chay lai pipeline tu video goc trong test_e2e_pipeline.py.
 """
 
 from __future__ import annotations

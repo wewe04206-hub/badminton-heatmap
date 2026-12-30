@@ -52,8 +52,8 @@ def main() -> None:
     canvas_sz = 128 * zoom
 
     root = tk.Tk()
-    root.title("Chấm tay kiểm chứng điểm đặt chân (128×128 — Blind Mode)")
-    root.configure(bg="#0f172a")
+    root.title("Chấm tay kiểm chứng điểm đặt chân (128×128)")
+    root.configure(bg="#f0f0f0")
     root.resizable(False, False)
 
     state = {
@@ -69,29 +69,29 @@ def main() -> None:
     var_two = tk.BooleanVar(value=state["two_foot"])
     var_fstate = tk.StringVar(value="separated")
 
-    lbl_info = tk.Label(root, text="", bg="#0f172a", fg="#f8fafc", font=("Segoe UI", 9, "bold"), pady=6)
-    lbl_info.pack(fill=tk.X, padx=10)
+    lbl_info = tk.Label(root, text="", bg="#ffffff", fg="#111111", font=("Segoe UI", 9, "bold"), pady=6)
+    lbl_info.pack(fill=tk.X, padx=10, pady=(6, 4))
 
-    canvas = tk.Canvas(root, width=canvas_sz, height=canvas_sz, bg="#1e293b", highlightthickness=1, highlightbackground="#334155", cursor="crosshair")
+    canvas = tk.Canvas(root, width=canvas_sz, height=canvas_sz, bg="#222222", highlightthickness=1, highlightbackground="#999999", cursor="crosshair")
     canvas.pack(padx=10, pady=(0, 6))
 
-    state_bar = tk.Frame(root, bg="#0f172a")
+    state_bar = tk.Frame(root, bg="#f0f0f0")
     state_bar.pack(fill=tk.X, padx=10, pady=(0, 4))
-    tk.Label(state_bar, text="Trạng thái chân (1..4):", bg="#0f172a", fg="#cbd5e1", font=("Segoe UI", 8, "bold")).pack(side=tk.LEFT, padx=(0, 6))
+    tk.Label(state_bar, text="Trạng thái chân (1..4):", bg="#f0f0f0", fg="#111111", font=("Segoe UI", 8, "bold")).pack(side=tk.LEFT, padx=(0, 6))
     for idx_s, fs in enumerate(FOOT_STATES, start=1):
         tk.Radiobutton(
             state_bar,
             text=f"{idx_s}.{fs}",
             variable=var_fstate,
             value=fs,
-            bg="#0f172a",
-            fg="#cbd5e1",
-            selectcolor="#1e293b",
-            activebackground="#0f172a",
+            bg="#f0f0f0",
+            fg="#222222",
+            selectcolor="#ffffff",
+            activebackground="#f0f0f0",
             font=("Segoe UI", 8),
         ).pack(side=tk.LEFT, padx=3)
 
-    ctrl = tk.Frame(root, bg="#0f172a")
+    ctrl = tk.Frame(root, bg="#f0f0f0")
     ctrl.pack(fill=tk.X, padx=10, pady=(0, 10))
 
     def save_csv() -> None:
@@ -250,7 +250,7 @@ def main() -> None:
         root.destroy()
 
     ttk.Checkbutton(ctrl, text="2 chân (m)", variable=var_two, command=toggle_mode).pack(side=tk.LEFT, padx=(0, 8))
-    ttk.Button(ctrl, text="◀ Lùi (b)", command=go_prev).pack(side=tk.LEFT, padx=2)
+    ttk.Button(ctrl, text="Lùi (b)", command=go_prev).pack(side=tk.LEFT, padx=2)
     ttk.Button(ctrl, text="Bỏ qua (s)", command=skip_one).pack(side=tk.LEFT, padx=2)
     ttk.Button(ctrl, text="Lưu & Tiếp (SPACE)", command=save_and_next).pack(side=tk.LEFT, padx=4)
     ttk.Button(ctrl, text="Lưu & Thoát (q)", command=finish).pack(side=tk.RIGHT)

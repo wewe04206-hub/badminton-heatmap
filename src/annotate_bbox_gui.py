@@ -79,8 +79,8 @@ def main() -> None:
     loupe_zoom = 3.5
 
     root = tk.Tk()
-    root.title("Gán nhãn Ground Truth độc lập — Full-body BBox & 2 Bàn Chân (Blind)")
-    root.configure(bg="#0f172a")
+    root.title("Gán nhãn Ground Truth — BBox toàn thân và 2 bàn chân")
+    root.configure(bg="#f0f0f0")
 
     start_idx = 0
     if args.only_unlabeled:
@@ -113,9 +113,9 @@ def main() -> None:
     lbl_top = tk.Label(
         root,
         text="",
-        bg="#0f172a",
-        fg="#f8fafc",
-        font=("Segoe UI", 10, "bold"),
+        bg="#ffffff",
+        fg="#111111",
+        font=("Segoe UI", 9, "bold"),
         anchor="w",
         padx=12,
         pady=6,
@@ -124,9 +124,9 @@ def main() -> None:
 
     lbl_guide = tk.Label(
         root,
-        text="Kéo TRÁI: BBox sát toàn thân VĐV sân gần (đỉnh đầu → hết đế giày)  |  Kéo PHẢI: VĐV sân xa (nếu gần lưới)  |  Shift+Click TRÁI (hoặc bật 'Chấm chân'): click 2 đế giày  |  SPACE: Lưu & Tiếp  |  n: Không có VĐV sân gần",
-        bg="#1e293b",
-        fg="#cbd5e1",
+        text="Kéo TRÁI: BBox toàn thân VĐV sân gần (đỉnh đầu -> đế giày) | Kéo PHẢI: VĐV sân xa (nếu gần lưới) | Shift+Click TRÁI (hoặc bật 'Chấm chân'): click 2 đế giày | SPACE: Lưu & Tiếp | n: Không có VĐV sân gần",
+        bg="#f0f0f0",
+        fg="#333333",
         font=("Segoe UI", 8),
         anchor="w",
         padx=12,
@@ -134,60 +134,60 @@ def main() -> None:
     )
     lbl_guide.pack(fill=tk.X)
 
-    body = tk.Frame(root, bg="#0f172a")
+    body = tk.Frame(root, bg="#f0f0f0")
     body.pack(fill=tk.BOTH, expand=True, padx=10, pady=8)
 
-    canvas = tk.Canvas(body, width=disp_w, height=disp_h, bg="#111827", highlightthickness=1, highlightbackground="#334155", cursor="crosshair")
+    canvas = tk.Canvas(body, width=disp_w, height=disp_h, bg="#222222", highlightthickness=1, highlightbackground="#999999", cursor="crosshair")
     canvas.pack(side=tk.LEFT)
 
-    side = tk.Frame(body, bg="#0f172a", width=235)
+    side = tk.Frame(body, bg="#f0f0f0", width=235)
     side.pack(side=tk.LEFT, fill=tk.Y, padx=(10, 0))
 
-    tk.Label(side, text="Kính lúp 3.5× (chấm chân chính xác)", bg="#0f172a", fg="#94a3b8", font=("Segoe UI", 8, "bold")).pack(anchor="w")
-    loupe_canvas = tk.Canvas(side, width=loupe_sz, height=loupe_sz, bg="#020617", highlightthickness=1, highlightbackground="#475569")
+    tk.Label(side, text="Kính lúp 3.5× (chấm chân)", bg="#f0f0f0", fg="#222222", font=("Segoe UI", 8, "bold")).pack(anchor="w")
+    loupe_canvas = tk.Canvas(side, width=loupe_sz, height=loupe_sz, bg="#222222", highlightthickness=1, highlightbackground="#999999")
     loupe_canvas.pack(pady=(2, 8))
 
     tk.Checkbutton(
         side,
         text="Chế độ Click chấm chân (t)",
         variable=var_foot_click_mode,
-        bg="#0f172a",
-        fg="#38bdf8",
-        selectcolor="#1e293b",
-        activebackground="#0f172a",
-        activeforeground="#38bdf8",
+        bg="#f0f0f0",
+        fg="#111111",
+        selectcolor="#ffffff",
+        activebackground="#f0f0f0",
+        activeforeground="#111111",
         font=("Segoe UI", 9, "bold"),
     ).pack(anchor="w", pady=(0, 6))
 
-    tk.Label(side, text="Tư thế / Chuyển động (phím 1..6):", bg="#0f172a", fg="#e2e8f0", font=("Segoe UI", 8, "bold")).pack(anchor="w")
+    tk.Label(side, text="Tư thế / Chuyển động (1..6):", bg="#f0f0f0", fg="#111111", font=("Segoe UI", 8, "bold")).pack(anchor="w")
     for idx_p, p_name in enumerate(POSE_CHOICES, start=1):
         tk.Radiobutton(
             side,
             text=f"{idx_p}. {p_name}",
             variable=var_pose,
             value=p_name,
-            bg="#0f172a",
-            fg="#cbd5e1",
-            selectcolor="#1e293b",
-            activebackground="#0f172a",
+            bg="#f0f0f0",
+            fg="#222222",
+            selectcolor="#ffffff",
+            activebackground="#f0f0f0",
             font=("Segoe UI", 8),
         ).pack(anchor="w")
 
-    tk.Label(side, text="Trạng thái 2 chân (phím a/s/d/f):", bg="#0f172a", fg="#e2e8f0", font=("Segoe UI", 8, "bold")).pack(anchor="w", pady=(6, 0))
+    tk.Label(side, text="Trạng thái 2 chân (a/s/d/f):", bg="#f0f0f0", fg="#111111", font=("Segoe UI", 8, "bold")).pack(anchor="w", pady=(6, 0))
     for hk, fs_name in zip(("a", "s", "d", "f"), FOOT_STATE_CHOICES):
         tk.Radiobutton(
             side,
             text=f"({hk}) {fs_name}",
             variable=var_fstate,
             value=fs_name,
-            bg="#0f172a",
-            fg="#cbd5e1",
-            selectcolor="#1e293b",
-            activebackground="#0f172a",
+            bg="#f0f0f0",
+            fg="#222222",
+            selectcolor="#ffffff",
+            activebackground="#f0f0f0",
             font=("Segoe UI", 8),
         ).pack(anchor="w")
 
-    ctrl = tk.Frame(root, bg="#0f172a")
+    ctrl = tk.Frame(root, bg="#f0f0f0")
     ctrl.pack(fill=tk.X, padx=10, pady=(0, 10))
 
     def save_all() -> None:
@@ -477,7 +477,7 @@ def main() -> None:
         print(f"[OK] Da luu {done_n}/{len(rows)} nhan Ground Truth -> {args.gt_csv}")
         root.destroy()
 
-    ttk.Button(ctrl, text="◀ Lùi (b)", command=go_prev).pack(side=tk.LEFT, padx=3)
+    ttk.Button(ctrl, text="Lùi (b)", command=go_prev).pack(side=tk.LEFT, padx=3)
     ttk.Button(ctrl, text="Bỏ qua (k)", command=skip_one).pack(side=tk.LEFT, padx=3)
     ttk.Button(ctrl, text="Xóa khung này (c)", command=clear_current).pack(side=tk.LEFT, padx=3)
     ttk.Button(ctrl, text="Không có VĐV sân gần (n)", command=save_negative_and_next).pack(side=tk.LEFT, padx=8)
