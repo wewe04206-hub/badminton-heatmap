@@ -1,11 +1,14 @@
 {
   "overall_status": "PASS",
+  "require_e2e": true,
+  "has_skips": false,
   "summary": {
-    "total": 16,
-    "pass": 16,
-    "fail": 0
+    "total": 17,
+    "pass": 17,
+    "fail": 0,
+    "skip": 0
   },
-  "total_elapsed_sec": 79.09,
+  "total_elapsed_sec": 52.31,
   "environment": {
     "platform": "Windows-11-10.0.26300-SP0",
     "processor": "Intel64 Family 6 Model 142 Stepping 11, GenuineIntel",
@@ -44,7 +47,7 @@
           "bins": 5
         }
       },
-      "elapsed_ms": 135.9,
+      "elapsed_ms": 115.7,
       "error": null
     },
     {
@@ -56,7 +59,7 @@
         "lost_sec": 7.7,
         "span_sec": 10.0
       },
-      "elapsed_ms": 0.9,
+      "elapsed_ms": 0.4,
       "error": null
     },
     {
@@ -68,7 +71,7 @@
         "accel_rejected_mps2": 48.88,
         "recovered_after_3_rejects": true
       },
-      "elapsed_ms": 2.3,
+      "elapsed_ms": 0.9,
       "error": null
     },
     {
@@ -81,7 +84,7 @@
         "sharp_turn_skipped": 1,
         "cam_shift_skipped": true
       },
-      "elapsed_ms": 0.3,
+      "elapsed_ms": 0.2,
       "error": null
     },
     {
@@ -96,7 +99,7 @@
         "active_time_sec": 2.8,
         "lost_time_sec": 0.2
       },
-      "elapsed_ms": 2.0,
+      "elapsed_ms": 1.7,
       "error": null
     },
     {
@@ -114,7 +117,7 @@
           "detected": true
         }
       },
-      "elapsed_ms": 230.9,
+      "elapsed_ms": 212.4,
       "error": null
     },
     {
@@ -125,7 +128,19 @@
         "mask_fg_pixels": 7377,
         "hardcoded_paths": 0
       },
-      "elapsed_ms": 263.5,
+      "elapsed_ms": 165.7,
+      "error": null
+    },
+    {
+      "group": "unit",
+      "name": "test_runner_skip_and_require_e2e_semantics",
+      "status": "PASS",
+      "details": {
+        "missing_video_default": "SKIP",
+        "missing_video_require_e2e": "FAIL",
+        "headless_gui_fallback": "SKIP"
+      },
+      "elapsed_ms": 1263.7,
       "error": null
     },
     {
@@ -140,7 +155,7 @@
         "floor_heatmap_time_sec": 519.2,
         "intervals_count": 5
       },
-      "elapsed_ms": 47.2,
+      "elapsed_ms": 62.6,
       "error": null
     },
     {
@@ -153,7 +168,7 @@
         "test_manual_n": 58,
         "test_manual_mae_cm": 6.32
       },
-      "elapsed_ms": 1.1,
+      "elapsed_ms": 1.6,
       "error": null
     },
     {
@@ -165,7 +180,7 @@
         "norm_type": "gn",
         "epoch": 32
       },
-      "elapsed_ms": 118.4,
+      "elapsed_ms": 115.9,
       "error": null
     },
     {
@@ -177,7 +192,7 @@
         "demo_duration_sec": 67.0,
         "demo_fps": 15.0
       },
-      "elapsed_ms": 125.3,
+      "elapsed_ms": 89.2,
       "error": null
     },
     {
@@ -186,14 +201,15 @@
       "status": "PASS",
       "details": {
         "video": "test_kunlavut_shiyuqi_10min.mp4",
+        "fresh_temp_dir": true,
         "duration_sec": 20.0,
         "active_time_sec": 18.8,
         "lost_time_sec": 1.2,
         "coverage_pct": 94.0,
         "valid_points": 94,
-        "runtime_sec": 30.61
+        "runtime_sec": 19.52
       },
-      "elapsed_ms": 30623.4,
+      "elapsed_ms": 19532.8,
       "error": null
     },
     {
@@ -202,14 +218,15 @@
       "status": "PASS",
       "details": {
         "video": "train_hylo_blue.mp4",
+        "fresh_temp_dir": true,
         "duration_sec": 15.0,
         "active_time_sec": 11.8,
         "lost_time_sec": 3.2,
         "coverage_pct": 78.67,
         "valid_points": 59,
-        "runtime_sec": 22.84
+        "runtime_sec": 13.2
       },
-      "elapsed_ms": 22853.9,
+      "elapsed_ms": 13206.8,
       "error": null
     },
     {
@@ -218,14 +235,15 @@
       "status": "PASS",
       "details": {
         "video": "train_china.mp4",
+        "fresh_temp_dir": true,
         "duration_sec": 15.0,
         "active_time_sec": 14.4,
         "lost_time_sec": 0.6,
         "coverage_pct": 96.0,
         "valid_points": 72,
-        "runtime_sec": 21.55
+        "runtime_sec": 15.33
       },
-      "elapsed_ms": 21568.1,
+      "elapsed_ms": 15338.3,
       "error": null
     },
     {
@@ -235,7 +253,7 @@
       "details": {
         "errors_handled_cleanly": 2
       },
-      "elapsed_ms": 8.3,
+      "elapsed_ms": 10.7,
       "error": null
     },
     {
@@ -243,10 +261,11 @@
       "name": "e2e_gui_smoke_and_pdf_export",
       "status": "PASS",
       "details": {
-        "exported_files_count": 19,
-        "pdf_generated": true
+        "exported_files_count": 22,
+        "pdf_generated": true,
+        "display_mode": "tkinter_withdrawn"
       },
-      "elapsed_ms": 3104.0,
+      "elapsed_ms": 2192.4,
       "error": null
     }
   ]

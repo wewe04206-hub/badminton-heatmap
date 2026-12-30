@@ -1,0 +1,595 @@
+{
+  "architecture_terminology": {
+    "stage1_method": "Classical Full-body Region Detection (Lab temporal-median foreground + shadow suppression + near-court foot anchor + perspective-bounded connected-component expansion)",
+    "is_ai_fullbody_detector": false,
+    "stage2_method": "NearFootSEResNet (PyTorch from scratch, 0% pretrained, 5-channel Lab-diff + mask + coord_y, GroupNorm + SE + SpatialSoftArgmax2d)"
+  },
+  "human_ground_truth_evaluation": {
+    "status": "PENDING_HUMAN_GT",
+    "human_labeled_frames": 0,
+    "total_manifest_frames": 48,
+    "note": "Manifest da san sang nhung chua co ban ghi human_gt. Khong tu tao nhan Ground Truth gia."
+  },
+  "crop_margin_scale_experiment": {
+    "selected_margin_scale": 1.24,
+    "candidates_tested": [
+      1.05,
+      1.15,
+      1.24,
+      1.36,
+      1.48
+    ],
+    "by_margin": {
+      "1.05": {
+        "margin_scale": 1.05,
+        "val_hylo_blue": {
+          "localization_vs_auto_twofeet": {
+            "n": 85,
+            "mae_px": 5.25,
+            "median_px": 4.8,
+            "p90_px": 7.69,
+            "mae_cm": 15.33,
+            "median_cm": 14.54,
+            "p90_cm": 20.96,
+            "pck_10cm": 18.8,
+            "pck_20cm": 87.1
+          },
+          "silhouette_crop_diagnostics": {
+            "diagnostic_note": "Chi so chan doan tren mat na silhouette toan than (khong phai BBox GT con nguoi).",
+            "head_margin_lt_3px_rate_pct": 100.0,
+            "foot_margin_lt_3px_rate_pct": 0.0,
+            "other_fg_intrusion_rate_pct": 23.5,
+            "mean_bg_box_ratio_pct": 62.5,
+            "excessive_bg_gt80_rate_pct": 0.0
+          }
+        },
+        "test_paris": {
+          "localization_vs_auto_twofeet": {
+            "n": 64,
+            "mae_px": 5.43,
+            "median_px": 4.88,
+            "p90_px": 8.26,
+            "mae_cm": 10.8,
+            "median_cm": 10.64,
+            "p90_cm": 15.38,
+            "pck_10cm": 43.8,
+            "pck_20cm": 96.9
+          },
+          "silhouette_crop_diagnostics": {
+            "diagnostic_note": "Chi so chan doan tren mat na silhouette toan than (khong phai BBox GT con nguoi).",
+            "head_margin_lt_3px_rate_pct": 98.4,
+            "foot_margin_lt_3px_rate_pct": 0.0,
+            "other_fg_intrusion_rate_pct": 23.4,
+            "mean_bg_box_ratio_pct": 54.2,
+            "excessive_bg_gt80_rate_pct": 0.0
+          }
+        }
+      },
+      "1.15": {
+        "margin_scale": 1.15,
+        "val_hylo_blue": {
+          "localization_vs_auto_twofeet": {
+            "n": 85,
+            "mae_px": 3.78,
+            "median_px": 3.25,
+            "p90_px": 5.11,
+            "mae_cm": 9.78,
+            "median_cm": 8.05,
+            "p90_cm": 16.29,
+            "pck_10cm": 64.7,
+            "pck_20cm": 95.3
+          },
+          "silhouette_crop_diagnostics": {
+            "diagnostic_note": "Chi so chan doan tren mat na silhouette toan than (khong phai BBox GT con nguoi).",
+            "head_margin_lt_3px_rate_pct": 0.0,
+            "foot_margin_lt_3px_rate_pct": 0.0,
+            "other_fg_intrusion_rate_pct": 30.6,
+            "mean_bg_box_ratio_pct": 68.7,
+            "excessive_bg_gt80_rate_pct": 5.9
+          }
+        },
+        "test_paris": {
+          "localization_vs_auto_twofeet": {
+            "n": 64,
+            "mae_px": 3.69,
+            "median_px": 2.77,
+            "p90_px": 7.33,
+            "mae_cm": 6.14,
+            "median_cm": 5.16,
+            "p90_cm": 10.38,
+            "pck_10cm": 87.5,
+            "pck_20cm": 96.9
+          },
+          "silhouette_crop_diagnostics": {
+            "diagnostic_note": "Chi so chan doan tren mat na silhouette toan than (khong phai BBox GT con nguoi).",
+            "head_margin_lt_3px_rate_pct": 0.0,
+            "foot_margin_lt_3px_rate_pct": 0.0,
+            "other_fg_intrusion_rate_pct": 34.4,
+            "mean_bg_box_ratio_pct": 61.8,
+            "excessive_bg_gt80_rate_pct": 3.1
+          }
+        }
+      },
+      "1.24": {
+        "margin_scale": 1.24,
+        "val_hylo_blue": {
+          "localization_vs_auto_twofeet": {
+            "n": 85,
+            "mae_px": 3.29,
+            "median_px": 2.41,
+            "p90_px": 4.74,
+            "mae_cm": 7.63,
+            "median_cm": 6.12,
+            "p90_cm": 14.22,
+            "pck_10cm": 80.0,
+            "pck_20cm": 96.5
+          },
+          "silhouette_crop_diagnostics": {
+            "diagnostic_note": "Chi so chan doan tren mat na silhouette toan than (khong phai BBox GT con nguoi).",
+            "head_margin_lt_3px_rate_pct": 0.0,
+            "foot_margin_lt_3px_rate_pct": 0.0,
+            "other_fg_intrusion_rate_pct": 41.2,
+            "mean_bg_box_ratio_pct": 73.1,
+            "excessive_bg_gt80_rate_pct": 23.5
+          }
+        },
+        "test_paris": {
+          "localization_vs_auto_twofeet": {
+            "n": 64,
+            "mae_px": 3.33,
+            "median_px": 2.37,
+            "p90_px": 7.18,
+            "mae_cm": 5.05,
+            "median_cm": 3.41,
+            "p90_cm": 9.37,
+            "pck_10cm": 90.6,
+            "pck_20cm": 95.3
+          },
+          "silhouette_crop_diagnostics": {
+            "diagnostic_note": "Chi so chan doan tren mat na silhouette toan than (khong phai BBox GT con nguoi).",
+            "head_margin_lt_3px_rate_pct": 0.0,
+            "foot_margin_lt_3px_rate_pct": 0.0,
+            "other_fg_intrusion_rate_pct": 42.2,
+            "mean_bg_box_ratio_pct": 67.2,
+            "excessive_bg_gt80_rate_pct": 4.7
+          }
+        }
+      },
+      "1.36": {
+        "margin_scale": 1.36,
+        "val_hylo_blue": {
+          "localization_vs_auto_twofeet": {
+            "n": 85,
+            "mae_px": 3.07,
+            "median_px": 2.05,
+            "p90_px": 5.39,
+            "mae_cm": 6.34,
+            "median_cm": 4.04,
+            "p90_cm": 14.36,
+            "pck_10cm": 84.7,
+            "pck_20cm": 95.3
+          },
+          "silhouette_crop_diagnostics": {
+            "diagnostic_note": "Chi so chan doan tren mat na silhouette toan than (khong phai BBox GT con nguoi).",
+            "head_margin_lt_3px_rate_pct": 0.0,
+            "foot_margin_lt_3px_rate_pct": 0.0,
+            "other_fg_intrusion_rate_pct": 56.5,
+            "mean_bg_box_ratio_pct": 77.7,
+            "excessive_bg_gt80_rate_pct": 52.9
+          }
+        },
+        "test_paris": {
+          "localization_vs_auto_twofeet": {
+            "n": 64,
+            "mae_px": 3.91,
+            "median_px": 3.12,
+            "p90_px": 7.8,
+            "mae_cm": 6.93,
+            "median_cm": 6.26,
+            "p90_cm": 11.72,
+            "pck_10cm": 79.7,
+            "pck_20cm": 96.9
+          },
+          "silhouette_crop_diagnostics": {
+            "diagnostic_note": "Chi so chan doan tren mat na silhouette toan than (khong phai BBox GT con nguoi).",
+            "head_margin_lt_3px_rate_pct": 0.0,
+            "foot_margin_lt_3px_rate_pct": 0.0,
+            "other_fg_intrusion_rate_pct": 65.6,
+            "mean_bg_box_ratio_pct": 72.7,
+            "excessive_bg_gt80_rate_pct": 18.8
+          }
+        }
+      },
+      "1.48": {
+        "margin_scale": 1.48,
+        "val_hylo_blue": {
+          "localization_vs_auto_twofeet": {
+            "n": 85,
+            "mae_px": 3.92,
+            "median_px": 3.01,
+            "p90_px": 6.59,
+            "mae_cm": 9.87,
+            "median_cm": 7.75,
+            "p90_cm": 20.85,
+            "pck_10cm": 65.9,
+            "pck_20cm": 88.2
+          },
+          "silhouette_crop_diagnostics": {
+            "diagnostic_note": "Chi so chan doan tren mat na silhouette toan than (khong phai BBox GT con nguoi).",
+            "head_margin_lt_3px_rate_pct": 0.0,
+            "foot_margin_lt_3px_rate_pct": 0.0,
+            "other_fg_intrusion_rate_pct": 67.1,
+            "mean_bg_box_ratio_pct": 81.1,
+            "excessive_bg_gt80_rate_pct": 68.2
+          }
+        },
+        "test_paris": {
+          "localization_vs_auto_twofeet": {
+            "n": 64,
+            "mae_px": 5.6,
+            "median_px": 5.37,
+            "p90_px": 8.87,
+            "mae_cm": 11.91,
+            "median_cm": 10.67,
+            "p90_cm": 18.19,
+            "pck_10cm": 46.9,
+            "pck_20cm": 93.8
+          },
+          "silhouette_crop_diagnostics": {
+            "diagnostic_note": "Chi so chan doan tren mat na silhouette toan than (khong phai BBox GT con nguoi).",
+            "head_margin_lt_3px_rate_pct": 0.0,
+            "foot_margin_lt_3px_rate_pct": 0.0,
+            "other_fg_intrusion_rate_pct": 73.4,
+            "mean_bg_box_ratio_pct": 76.9,
+            "excessive_bg_gt80_rate_pct": 37.5
+          }
+        }
+      }
+    }
+  },
+  "stage2_existing_label_audit": {
+    "verified_labels_twofeet_58": {
+      "count": 58,
+      "modified_from_auto_prefill_count": 0,
+      "identical_to_auto_prefill_count": 58,
+      "mean_diff_from_auto_px": 0.0,
+      "max_diff_from_auto_px": 0.0,
+      "audit_classification": "auto_prefill_confirmed",
+      "finding": "58/58 ban ghi trong verified_labels_twofeet.csv trung khop tuyet doi (sai lech 0.00 px) voi toa do auto_twofeet_midpoint cua bo crop nua than do GUI cu hien san diem goi y va cho phep luu khi chua click du 2 chan. Khong duoc coi la Ground Truth blind doc lap."
+    },
+    "verified_labels_singlefoot_42": {
+      "count": 42,
+      "modified_from_auto_count": 42,
+      "mean_diff_from_twofeet_auto_px": 20.59,
+      "max_diff_from_twofeet_auto_px": 54.01,
+      "stale_foot_px_column_rows": 14,
+      "audit_classification": "manual_single_pivot_foot",
+      "finding": "42/42 mau duoc click tay that tren crop, nhung theo quy uoc 1 ban chan tru (lech trung binh ~20.6 px so voi trung diem 2 ban chan) va cot foot_px_x/y chua duoc cap nhat khi luu."
+    }
+  },
+  "same_frames_old_vs_new_localization": {
+    "same_64_paris_frames_vs_auto_twofeet_midpoint": {
+      "old_halfbody_cnn": {
+        "n": 64,
+        "mae_px": 4.82,
+        "median_px": 3.65,
+        "p90_px": 9.49,
+        "mae_cm": 8.12,
+        "median_cm": 6.87,
+        "p90_cm": 15.91,
+        "pck_10cm": 75.0,
+        "pck_20cm": 96.9
+      },
+      "new_fullbody_cnn": {
+        "n": 64,
+        "mae_px": 3.33,
+        "median_px": 2.37,
+        "p90_px": 7.18,
+        "mae_cm": 5.05,
+        "median_cm": 3.41,
+        "p90_cm": 9.37,
+        "pck_10cm": 90.6,
+        "pck_20cm": 95.3
+      },
+      "old_bbox_bottom_baseline": {
+        "n": 64,
+        "mae_px": 12.37,
+        "median_px": 12.18,
+        "p90_px": 19.13,
+        "mae_cm": 25.81,
+        "median_cm": 26.09,
+        "p90_cm": 37.3,
+        "pck_10cm": 3.1,
+        "pck_20cm": 37.5
+      },
+      "new_bbox_bottom_baseline": {
+        "n": 64,
+        "mae_px": 14.42,
+        "median_px": 12.5,
+        "p90_px": 24.39,
+        "mae_cm": 26.64,
+        "median_cm": 25.64,
+        "p90_cm": 39.86,
+        "pck_10cm": 3.1,
+        "pck_20cm": 34.4
+      }
+    },
+    "same_paris_frames_vs_42_manual_single_pivot_foot": {
+      "convention_note": "42 mau verified_labels.csv duoc click theo 1 chan tru (khac quy uoc trung diem 2 chan).",
+      "old_halfbody_cnn": {
+        "n": 42,
+        "mae_px": 19.52,
+        "median_px": 13.21,
+        "p90_px": 39.0,
+        "mae_cm": 20.3,
+        "median_cm": 17.97,
+        "p90_cm": 33.03,
+        "pck_10cm": 14.3,
+        "pck_20cm": 52.4
+      },
+      "new_fullbody_cnn": {
+        "n": 42,
+        "mae_px": 20.49,
+        "median_px": 15.64,
+        "p90_px": 40.44,
+        "mae_cm": 23.57,
+        "median_cm": 21.24,
+        "p90_cm": 42.76,
+        "pck_10cm": 16.7,
+        "pck_20cm": 47.6
+      }
+    }
+  },
+  "full_pipeline_old_vs_new_comparison": {
+    "video": "test_kunlavut_shiyuqi_10min.mp4",
+    "duration_sec": 600.0,
+    "sample_fps": 5.0,
+    "court_config": "court_paris.json",
+    "pre_fullbody_pipeline": {
+      "pipeline_variant": "pre_fullbody_half_crop",
+      "crop_margin_scale": 1.48,
+      "airborne_min_rel_lift": 0.22,
+      "total_sampled_frames": 3000,
+      "stage1_region_accepted_frames": 2888,
+      "stage1_region_acceptance_rate_pct": 96.27,
+      "valid_active_points": 2868,
+      "end_to_end_coverage_pct": 95.6,
+      "floor_contact_points": 2602,
+      "floor_coverage_pct": 86.73,
+      "airborne_points_excluded_from_floor": 266,
+      "airborne_events_count": 166,
+      "interpolated_points": 45,
+      "uncertain_points": 3,
+      "error_and_reject_counts": {
+        "camera_cut": 0,
+        "no_player": 110,
+        "multi_blob": 2,
+        "out_of_near_court": 9,
+        "outlier": 53,
+        "total_anomalous_or_out_points": 65
+      },
+      "active_time_sec": 573.6,
+      "lost_time_sec": 26.4,
+      "analyzed_span_sec": 600.0,
+      "total_distance_m": 879.58,
+      "mean_speed_mps": 1.57,
+      "max_speed_mps_filtered": 4.99,
+      "mean_position_m": [
+        2.995,
+        10.677
+      ],
+      "zone_3x3": [
+        {
+          "row": 0,
+          "col": 0,
+          "zone": "Trên (gần lưới) - Trái",
+          "count": 16,
+          "pct": 0.61,
+          "seconds": 3.2
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "zone": "Trên (gần lưới) - Giữa",
+          "count": 19,
+          "pct": 0.73,
+          "seconds": 3.8
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "zone": "Trên (gần lưới) - Phải",
+          "count": 15,
+          "pct": 0.58,
+          "seconds": 3.0
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "zone": "Giữa sân - Trái",
+          "count": 262,
+          "pct": 10.07,
+          "seconds": 52.4
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "zone": "Giữa sân - Giữa",
+          "count": 1609,
+          "pct": 61.84,
+          "seconds": 321.8
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "zone": "Giữa sân - Phải",
+          "count": 101,
+          "pct": 3.88,
+          "seconds": 20.2
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "zone": "Cuối sân - Trái",
+          "count": 145,
+          "pct": 5.57,
+          "seconds": 29.0
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "zone": "Cuối sân - Giữa",
+          "count": 328,
+          "pct": 12.61,
+          "seconds": 65.6
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "zone": "Cuối sân - Phải",
+          "count": 107,
+          "pct": 4.11,
+          "seconds": 21.4
+        }
+      ],
+      "performance_60s_benchmark": {
+        "sampled_frames": 300,
+        "video_read_mean_ms": 54.423,
+        "stage1_fg_and_crop_mean_ms": 60.744,
+        "stage2_cnn_tta_mean_ms": 78.66,
+        "homography_kalman_mean_ms": 2.468,
+        "total_mean_ms_per_frame": 190.344,
+        "compute_fps": 5.25,
+        "peak_python_heap_mb": 21.54,
+        "peak_process_rss_mb": 449.94
+      },
+      "full_10min_wall_runtime_sec": 550.45
+    },
+    "current_two_stage_fullbody_pipeline": {
+      "pipeline_variant": "full_body_two_stage",
+      "crop_margin_scale": 1.24,
+      "airborne_min_rel_lift": 0.14,
+      "total_sampled_frames": 3000,
+      "stage1_region_accepted_frames": 2888,
+      "stage1_region_acceptance_rate_pct": 96.27,
+      "valid_active_points": 2863,
+      "end_to_end_coverage_pct": 95.43,
+      "floor_contact_points": 2596,
+      "floor_coverage_pct": 86.53,
+      "airborne_points_excluded_from_floor": 267,
+      "airborne_events_count": 167,
+      "interpolated_points": 45,
+      "uncertain_points": 2,
+      "error_and_reject_counts": {
+        "camera_cut": 0,
+        "no_player": 110,
+        "multi_blob": 2,
+        "out_of_near_court": 10,
+        "outlier": 58,
+        "total_anomalous_or_out_points": 70
+      },
+      "active_time_sec": 572.6,
+      "lost_time_sec": 27.4,
+      "analyzed_span_sec": 600.0,
+      "total_distance_m": 886.28,
+      "mean_speed_mps": 1.58,
+      "max_speed_mps_filtered": 5.01,
+      "mean_position_m": [
+        2.999,
+        10.61
+      ],
+      "zone_3x3": [
+        {
+          "row": 0,
+          "col": 0,
+          "zone": "Trên (gần lưới) - Trái",
+          "count": 20,
+          "pct": 0.77,
+          "seconds": 4.0
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "zone": "Trên (gần lưới) - Giữa",
+          "count": 30,
+          "pct": 1.16,
+          "seconds": 6.0
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "zone": "Trên (gần lưới) - Phải",
+          "count": 19,
+          "pct": 0.73,
+          "seconds": 3.8
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "zone": "Giữa sân - Trái",
+          "count": 258,
+          "pct": 9.94,
+          "seconds": 51.6
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "zone": "Giữa sân - Giữa",
+          "count": 1629,
+          "pct": 62.75,
+          "seconds": 325.8
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "zone": "Giữa sân - Phải",
+          "count": 105,
+          "pct": 4.04,
+          "seconds": 21.0
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "zone": "Cuối sân - Trái",
+          "count": 140,
+          "pct": 5.39,
+          "seconds": 28.0
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "zone": "Cuối sân - Giữa",
+          "count": 288,
+          "pct": 11.09,
+          "seconds": 57.6
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "zone": "Cuối sân - Phải",
+          "count": 107,
+          "pct": 4.12,
+          "seconds": 21.4
+        }
+      ],
+      "performance_60s_benchmark": {
+        "sampled_frames": 300,
+        "video_read_mean_ms": 54.867,
+        "stage1_fg_and_crop_mean_ms": 78.02,
+        "stage2_cnn_tta_mean_ms": 81.803,
+        "homography_kalman_mean_ms": 2.858,
+        "total_mean_ms_per_frame": 211.34,
+        "compute_fps": 4.73,
+        "peak_python_heap_mb": 21.54,
+        "peak_process_rss_mb": 453.67
+      },
+      "full_10min_wall_runtime_sec": 712.28
+    },
+    "heatmap_quality_comparison": {
+      "kde_pearson_correlation": 0.99252,
+      "kde_mean_abs_diff": 0.01481,
+      "kde_p95_abs_diff": 0.05621,
+      "comparison_figure": "outputs/pipeline_old_vs_new_comparison.png"
+    }
+  }
+}

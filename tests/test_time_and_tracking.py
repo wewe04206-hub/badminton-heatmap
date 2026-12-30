@@ -254,6 +254,49 @@ def test_roi_mask_speed_and_portability() -> dict:
     return {"mask_fg_pixels": int(np.count_nonzero(mask)), "hardcoded_paths": 0}
 
 
+def test_runner_skip_and_require_e2e_semantics() -> dict:
+    sys.path.insert(0, str(PROJECT_ROOT / "tests"))
+    from test_e2e_pipeline import _e2e_video_segment, _run_one, test_gui_full_export
+
+    missing_dir = PROJECT_ROOT / "nonexistent_videos_dir_check"
+    # 1. Thieu video khi khong bat require_e2e -> phai la SKIP, khong duoc tinh la PASS
+    res_skip = _run_one(
+        "mock_missing_video_skip",
+        lambda: _e2e_video_segment(
+            "no_such_match.mp4",
+            "court_paris.json",
+            "bg_paris.jpg",
+            5.0,
+            require_e2e=False,
+            video_dir_override=missing_dir,
+        ),
+    )
+    assert res_skip["status"] == "SKIP", f"Ky vong SKIP nhung nhan {res_skip['status']}"
+
+    # 2. Thieu video khi require_e2e=True -> phai la FAIL
+    res_fail = _run_one(
+        "mock_missing_video_require_e2e",
+        lambda: _e2e_video_segment(
+            "no_such_match.mp4",
+            "court_paris.json",
+            "bg_paris.jpg",
+            5.0,
+            require_e2e=True,
+            video_dir_override=missing_dir,
+        ),
+    )
+    assert res_fail["status"] == "FAIL", f"Ky vong FAIL khi require_e2e=True nhung nhan {res_fail['status']}"
+
+    # 3. Moi truong headless GUI -> phai la SKIP sach se (khong crash va khong gia mao PASS)
+    res_gui_hl = _run_one("mock_headless_gui", lambda: test_gui_full_export(force_headless=True))
+    assert res_gui_hl["status"] == "SKIP", f"Ky vong SKIP o che do headless nhung nhan {res_gui_hl['status']}"
+    return {
+        "missing_video_default": res_skip["status"],
+        "missing_video_require_e2e": res_fail["status"],
+        "headless_gui_fallback": res_gui_hl["status"],
+    }
+
+
 def run_all_unit_tests() -> list[dict]:
     return [
         _run_one("exact_time_durations_60_120_300_600", test_exact_durations),
@@ -263,6 +306,7 @@ def run_all_unit_tests() -> list[dict]:
         _run_one("airborne_and_uncertain_exclusion", test_airborne_and_uncertain_exclusion),
         _run_one("homography_stability_and_camera_shift", test_camera_shift_and_stability),
         _run_one("roi_mask_and_deployment_guards", test_roi_mask_speed_and_portability),
+        _run_one("test_runner_skip_and_require_e2e_semantics", test_runner_skip_and_require_e2e_semantics),
     ]
 
 
