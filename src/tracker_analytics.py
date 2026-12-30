@@ -147,7 +147,7 @@ def detect_airborne_frames(
     timeline: list[dict],
     baseline_window: int = 9,
     foot_lift_px: float = 28.0,
-    min_rel_lift: float = 0.20,
+    min_rel_lift: float = 0.14,
 ) -> tuple[int, int]:
     """Phat hien cum frame bat nhay (airborne) dua tren do nang dot ngot cua diem ban chan (foot_v)
     so voi nen cuc bo, KET HOP chuan hoa theo chieu cao VDV (`bbox_h`) de tranh nhan nham

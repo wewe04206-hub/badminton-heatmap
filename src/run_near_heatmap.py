@@ -38,8 +38,10 @@ from scipy.ndimage import gaussian_filter
 import torch
 
 from build_near_dataset import (
+    CROP_MARGIN_SCALE,
     CROP_SIZE,
     crop_square_with_pad,
+    expand_full_body_player,
     extract_foreground_mask,
     find_near_player_blob,
     is_camera_cut,
@@ -219,7 +221,7 @@ def render_overview_diagram(
 
     bx, by, bw, bh = int(chosen["bbox_x"]), int(chosen["bbox_y"]), int(chosen["bbox_w"]), int(chosen["bbox_h"])
     fx, fy = int(round(float(chosen["foot_u"]))), int(round(float(chosen["foot_v"])))
-    pad_top = int(bh * 0.08)
+    pad_top = int(bh * 0.03)
     pad_side = int(bw * 0.05)
     cv2.rectangle(
         frame,
@@ -969,20 +971,21 @@ def run_analysis(
                         continue
 
                 mask = extract_foreground_mask(frame, bg, near_poly_px)
-                bbox, reason = find_near_player_blob(mask, h_mat, prev_pos_m=prev_pos_m)
-                if bbox is None:
+                seed_bbox, reason = find_near_player_blob(mask, h_mat, prev_pos_m=prev_pos_m)
+                if seed_bbox is None:
                     reject_counts[reason] = reject_counts.get(reason, 0) + 1
                     base_row["status"] = f"lost_{reason}"
                     timeline.append(base_row)
                     f_idx += 1
                     continue
 
+                bbox, full_mask = expand_full_body_player(frame, bg, mask, seed_bbox, cfg["H_inv"])
                 x, y, bw, bh = bbox
-                side = float(max(bw, bh) * 1.48)
+                side = float(max(bw, bh) * CROP_MARGIN_SCALE)
                 cx, cy = float(x + bw * 0.5), float(y + bh * 0.52)
                 rgb_crop, (x0, y0, scale) = crop_square_with_pad(frame, cx, cy, side, CROP_SIZE)
                 bg_crop, _ = crop_square_with_pad(bg, cx, cy, side, CROP_SIZE)
-                mask_crop, _ = crop_square_with_pad(mask, cx, cy, side, CROP_SIZE)
+                mask_crop, _ = crop_square_with_pad(full_mask, cx, cy, side, CROP_SIZE)
 
                 x5 = build_5ch_input(rgb_crop, bg_crop, mask_crop)
                 ten = torch.from_numpy(x5).unsqueeze(0).to(device)

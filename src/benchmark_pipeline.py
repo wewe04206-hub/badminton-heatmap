@@ -23,8 +23,10 @@ import numpy as np
 import torch
 
 from build_near_dataset import (
+    CROP_MARGIN_SCALE,
     CROP_SIZE,
     crop_square_with_pad,
+    expand_full_body_player,
     extract_foreground_mask,
     find_near_player_blob,
     is_camera_cut,
@@ -185,20 +187,21 @@ def benchmark_stages(
                     continue
 
                 mask = extract_foreground_mask(frame, bg, near_poly_px)
-                bbox, _reason = find_near_player_blob(mask, h_mat, prev_pos_m=prev_pos_m)
-                if bbox is None:
+                seed_bbox, _reason = find_near_player_blob(mask, h_mat, prev_pos_m=prev_pos_m)
+                if seed_bbox is None:
                     fg_ms = (time.perf_counter() - tf0) * 1000.0
                     t_fg_ms.append(fg_ms)
                     t_total_sample_ms.append(read_ms + fg_ms)
                     f_idx += 1
                     continue
 
+                bbox, full_mask = expand_full_body_player(frame, bg, mask, seed_bbox, cfg["H_inv"])
                 x, y, bw, bh = bbox
-                side = float(max(bw, bh) * 1.48)
+                side = float(max(bw, bh) * CROP_MARGIN_SCALE)
                 cx, cy = float(x + bw * 0.5), float(y + bh * 0.52)
                 rgb_crop, (x0, y0, scale) = crop_square_with_pad(frame, cx, cy, side, CROP_SIZE)
                 bg_crop, _ = crop_square_with_pad(bg, cx, cy, side, CROP_SIZE)
-                mask_crop, _ = crop_square_with_pad(mask, cx, cy, side, CROP_SIZE)
+                mask_crop, _ = crop_square_with_pad(full_mask, cx, cy, side, CROP_SIZE)
                 fg_ms = (time.perf_counter() - tf0) * 1000.0
                 t_fg_ms.append(fg_ms)
 

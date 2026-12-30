@@ -16,133 +16,156 @@
   "duration_analyzed_sec": 600.0,
   "sample_fps": 5.0,
   "total_sampled_frames": 3000,
-  "valid_points": 2869,
-  "floor_contact_points": 2587,
-  "predicted_count": 2822,
-  "ground_contact_count": 2540,
-  "airborne_count": 282,
-  "airborne_events_count": 175,
-  "uncertain_count": 4,
-  "interpolated_count": 47,
-  "lost_count": 127,
-  "valid_rate_pct": 95.63,
-  "coverage_pct": 95.63,
-  "floor_coverage_pct": 86.23,
+  "valid_points": 2863,
+  "floor_contact_points": 2596,
+  "predicted_count": 2818,
+  "ground_contact_count": 2551,
+  "airborne_count": 267,
+  "airborne_events_count": 167,
+  "uncertain_count": 2,
+  "interpolated_count": 45,
+  "lost_count": 135,
+  "valid_rate_pct": 95.43,
+  "coverage_pct": 95.43,
+  "floor_coverage_pct": 86.53,
   "analyzed_span_sec": 600.0,
-  "active_time_sec": 573.8,
-  "floor_heatmap_time_sec": 517.4,
-  "ground_contact_time_sec": 508.0,
-  "interpolated_time_sec": 9.4,
-  "airborne_time_sec": 56.4,
-  "uncertain_time_sec": 0.8,
-  "raw_lost_time_sec": 25.4,
-  "lost_time_sec": 26.2,
+  "active_time_sec": 572.6,
+  "floor_heatmap_time_sec": 519.2,
+  "ground_contact_time_sec": 510.2,
+  "interpolated_time_sec": 9.0,
+  "airborne_time_sec": 53.4,
+  "uncertain_time_sec": 0.4,
+  "raw_lost_time_sec": 27.0,
+  "lost_time_sec": 27.4,
   "reject_counts": {
     "camera_cut": 0,
     "camera_shift": 0,
-    "no_player": 111,
-    "multi_blob": 1,
-    "out_of_near_court": 9,
-    "outlier": 53
+    "no_player": 110,
+    "multi_blob": 2,
+    "out_of_near_court": 10,
+    "outlier": 58
+  },
+  "two_stage_breakdown": {
+    "stage1_player_detection": {
+      "total_frames": 3000,
+      "detected_frames": 2888,
+      "detection_rate_pct": 96.27,
+      "rejected_no_player": 110,
+      "rejected_multi_blob": 2,
+      "rejected_camera_cut": 0,
+      "rejected_camera_shift": 0
+    },
+    "stage2_foot_localization": {
+      "input_player_crops": 2888,
+      "in_court_raw_points": 2878,
+      "in_court_rate_pct": 99.65,
+      "rejected_out_of_near_court": 10
+    },
+    "end_to_end_tracking": {
+      "kalman_outliers_filtered": 58,
+      "valid_points": 2863,
+      "floor_contact_points": 2596,
+      "coverage_pct": 95.43,
+      "floor_coverage_pct": 86.53
+    }
   },
   "postprocess": {
     "kalman_2d": true,
     "accel_gating": true,
-    "max_accel_mps2": 42.0,
-    "uncertain_frames_flagged": 4,
-    "airborne_frames_flagged": 282,
-    "airborne_events_flagged": 165,
-    "short_gaps_interpolated": 47,
+    "uncertain_frames_flagged": 2,
+    "airborne_frames_flagged": 267,
+    "airborne_events_flagged": 160,
+    "short_gaps_interpolated": 45,
     "sharp_turn_gaps_skipped": 8
   },
   "model_params": 505017,
-  "total_distance_m": 893.63,
-  "mean_speed_mps": 1.59,
-  "p95_speed_mps": 3.54,
-  "max_speed_mps_filtered": 5.8,
+  "total_distance_m": 886.28,
+  "mean_speed_mps": 1.58,
+  "p95_speed_mps": 3.56,
+  "max_speed_mps_filtered": 5.01,
   "mean_position_m": [
-    2.992,
-    10.658
+    2.999,
+    10.61
   ],
   "top_zone": {
     "row": 1,
     "col": 1,
     "zone": "Giữa sân - Giữa",
-    "count": 1608,
-    "pct": 62.16,
-    "seconds": 321.6
+    "count": 1629,
+    "pct": 62.75,
+    "seconds": 325.8
   },
   "zone_3x3": [
     {
       "row": 0,
       "col": 0,
       "zone": "Trên (gần lưới) - Trái",
-      "count": 17,
-      "pct": 0.66,
-      "seconds": 3.4
+      "count": 20,
+      "pct": 0.77,
+      "seconds": 4.0
     },
     {
       "row": 0,
       "col": 1,
       "zone": "Trên (gần lưới) - Giữa",
-      "count": 24,
-      "pct": 0.93,
-      "seconds": 4.8
+      "count": 30,
+      "pct": 1.16,
+      "seconds": 6.0
     },
     {
       "row": 0,
       "col": 2,
       "zone": "Trên (gần lưới) - Phải",
-      "count": 14,
-      "pct": 0.54,
-      "seconds": 2.8
+      "count": 19,
+      "pct": 0.73,
+      "seconds": 3.8
     },
     {
       "row": 1,
       "col": 0,
       "zone": "Giữa sân - Trái",
-      "count": 261,
-      "pct": 10.09,
-      "seconds": 52.2
+      "count": 258,
+      "pct": 9.94,
+      "seconds": 51.6
     },
     {
       "row": 1,
       "col": 1,
       "zone": "Giữa sân - Giữa",
-      "count": 1608,
-      "pct": 62.16,
-      "seconds": 321.6
+      "count": 1629,
+      "pct": 62.75,
+      "seconds": 325.8
     },
     {
       "row": 1,
       "col": 2,
       "zone": "Giữa sân - Phải",
-      "count": 102,
-      "pct": 3.94,
-      "seconds": 20.4
+      "count": 105,
+      "pct": 4.04,
+      "seconds": 21.0
     },
     {
       "row": 2,
       "col": 0,
       "zone": "Cuối sân - Trái",
-      "count": 145,
-      "pct": 5.6,
-      "seconds": 29.0
+      "count": 140,
+      "pct": 5.39,
+      "seconds": 28.0
     },
     {
       "row": 2,
       "col": 1,
       "zone": "Cuối sân - Giữa",
-      "count": 309,
-      "pct": 11.94,
-      "seconds": 61.8
+      "count": 288,
+      "pct": 11.09,
+      "seconds": 57.6
     },
     {
       "row": 2,
       "col": 2,
       "zone": "Cuối sân - Phải",
       "count": 107,
-      "pct": 4.14,
+      "pct": 4.12,
       "seconds": 21.4
     }
   ],
@@ -151,36 +174,36 @@
       "label": "0–2 phút",
       "t_start_sec": 0.0,
       "t_end_sec": 120.0,
-      "valid_points": 567,
-      "floor_contact_points": 520,
-      "ground_contact_time_sec": 101.8,
-      "interpolated_time_sec": 2.2,
+      "valid_points": 565,
+      "floor_contact_points": 518,
+      "ground_contact_time_sec": 102.0,
+      "interpolated_time_sec": 1.6,
       "airborne_time_sec": 9.4,
       "uncertain_time_sec": 0.0,
-      "active_time_sec": 113.4,
-      "lost_time_sec": 6.6,
-      "coverage_pct": 94.5,
+      "active_time_sec": 113.0,
+      "lost_time_sec": 7.0,
+      "coverage_pct": 94.2,
       "mean_pos_m": [
-        3.13,
-        10.56
+        3.12,
+        10.53
       ]
     },
     {
       "label": "2–4 phút",
       "t_start_sec": 120.0,
       "t_end_sec": 240.0,
-      "valid_points": 575,
-      "floor_contact_points": 512,
-      "ground_contact_time_sec": 100.6,
-      "interpolated_time_sec": 1.8,
-      "airborne_time_sec": 12.6,
-      "uncertain_time_sec": 0.2,
-      "active_time_sec": 115.0,
-      "lost_time_sec": 5.0,
-      "coverage_pct": 95.8,
+      "valid_points": 574,
+      "floor_contact_points": 513,
+      "ground_contact_time_sec": 101.0,
+      "interpolated_time_sec": 1.6,
+      "airborne_time_sec": 12.2,
+      "uncertain_time_sec": 0.0,
+      "active_time_sec": 114.8,
+      "lost_time_sec": 5.2,
+      "coverage_pct": 95.7,
       "mean_pos_m": [
-        2.96,
-        10.64
+        2.97,
+        10.61
       ]
     },
     {
@@ -188,53 +211,53 @@
       "t_start_sec": 240.0,
       "t_end_sec": 360.0,
       "valid_points": 581,
-      "floor_contact_points": 521,
-      "ground_contact_time_sec": 102.8,
-      "interpolated_time_sec": 1.4,
-      "airborne_time_sec": 12.0,
+      "floor_contact_points": 523,
+      "ground_contact_time_sec": 103.0,
+      "interpolated_time_sec": 1.6,
+      "airborne_time_sec": 11.6,
       "uncertain_time_sec": 0.2,
       "active_time_sec": 116.2,
       "lost_time_sec": 3.8,
       "coverage_pct": 96.8,
       "mean_pos_m": [
-        2.76,
-        10.66
+        2.77,
+        10.61
       ]
     },
     {
       "label": "6–8 phút",
       "t_start_sec": 360.0,
       "t_end_sec": 480.0,
-      "valid_points": 558,
-      "floor_contact_points": 507,
-      "ground_contact_time_sec": 99.6,
+      "valid_points": 557,
+      "floor_contact_points": 506,
+      "ground_contact_time_sec": 99.4,
       "interpolated_time_sec": 1.8,
       "airborne_time_sec": 10.2,
-      "uncertain_time_sec": 0.2,
-      "active_time_sec": 111.6,
-      "lost_time_sec": 8.4,
-      "coverage_pct": 93.0,
+      "uncertain_time_sec": 0.0,
+      "active_time_sec": 111.4,
+      "lost_time_sec": 8.6,
+      "coverage_pct": 92.8,
       "mean_pos_m": [
-        2.95,
-        10.6
+        2.96,
+        10.55
       ]
     },
     {
       "label": "8–10 phút",
       "t_start_sec": 480.0,
       "t_end_sec": 600.0,
-      "valid_points": 588,
-      "floor_contact_points": 527,
-      "ground_contact_time_sec": 103.2,
-      "interpolated_time_sec": 2.2,
-      "airborne_time_sec": 12.2,
+      "valid_points": 586,
+      "floor_contact_points": 536,
+      "ground_contact_time_sec": 104.8,
+      "interpolated_time_sec": 2.4,
+      "airborne_time_sec": 10.0,
       "uncertain_time_sec": 0.2,
-      "active_time_sec": 117.6,
-      "lost_time_sec": 2.4,
-      "coverage_pct": 98.0,
+      "active_time_sec": 117.2,
+      "lost_time_sec": 2.8,
+      "coverage_pct": 97.7,
       "mean_pos_m": [
-        3.16,
-        10.84
+        3.17,
+        10.75
       ]
     }
   ],
@@ -256,29 +279,5 @@
     "torch": "2.16.0+cpu",
     "device": "cpu"
   },
-  "runtime_sec": 453.45,
-  "two_stage_breakdown": {
-    "stage1_player_detection": {
-      "total_frames": 3000,
-      "detected_frames": 2888,
-      "detection_rate_pct": 96.27,
-      "rejected_no_player": 111,
-      "rejected_multi_blob": 1,
-      "rejected_camera_cut": 0,
-      "rejected_camera_shift": 0
-    },
-    "stage2_foot_localization": {
-      "input_player_crops": 2888,
-      "in_court_raw_points": 2879,
-      "in_court_rate_pct": 99.69,
-      "rejected_out_of_near_court": 9
-    },
-    "end_to_end_tracking": {
-      "kalman_outliers_filtered": 53,
-      "valid_points": 2869,
-      "floor_contact_points": 2587,
-      "coverage_pct": 95.63,
-      "floor_coverage_pct": 86.23
-    }
-  }
+  "runtime_sec": 712.28
 }

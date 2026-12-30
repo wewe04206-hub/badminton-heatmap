@@ -5,7 +5,7 @@
     "pass": 16,
     "fail": 0
   },
-  "total_elapsed_sec": 77.87,
+  "total_elapsed_sec": 79.09,
   "environment": {
     "platform": "Windows-11-10.0.26300-SP0",
     "processor": "Intel64 Family 6 Model 142 Stepping 11, GenuineIntel",
@@ -44,7 +44,7 @@
           "bins": 5
         }
       },
-      "elapsed_ms": 233.1,
+      "elapsed_ms": 135.9,
       "error": null
     },
     {
@@ -56,7 +56,7 @@
         "lost_sec": 7.7,
         "span_sec": 10.0
       },
-      "elapsed_ms": 1.3,
+      "elapsed_ms": 0.9,
       "error": null
     },
     {
@@ -68,7 +68,7 @@
         "accel_rejected_mps2": 48.88,
         "recovered_after_3_rejects": true
       },
-      "elapsed_ms": 17.9,
+      "elapsed_ms": 2.3,
       "error": null
     },
     {
@@ -81,7 +81,7 @@
         "sharp_turn_skipped": 1,
         "cam_shift_skipped": true
       },
-      "elapsed_ms": 0.4,
+      "elapsed_ms": 0.3,
       "error": null
     },
     {
@@ -96,7 +96,7 @@
         "active_time_sec": 2.8,
         "lost_time_sec": 0.2
       },
-      "elapsed_ms": 2.5,
+      "elapsed_ms": 2.0,
       "error": null
     },
     {
@@ -114,7 +114,7 @@
           "detected": true
         }
       },
-      "elapsed_ms": 391.5,
+      "elapsed_ms": 230.9,
       "error": null
     },
     {
@@ -125,7 +125,7 @@
         "mask_fg_pixels": 7377,
         "hardcoded_paths": 0
       },
-      "elapsed_ms": 1654.7,
+      "elapsed_ms": 263.5,
       "error": null
     },
     {
@@ -135,12 +135,12 @@
       "details": {
         "csv_rows": 3000,
         "analyzed_span_sec": 600.0,
-        "active_time_sec": 573.8,
-        "lost_time_sec": 26.2,
-        "floor_heatmap_time_sec": 517.4,
+        "active_time_sec": 572.6,
+        "lost_time_sec": 27.4,
+        "floor_heatmap_time_sec": 519.2,
         "intervals_count": 5
       },
-      "elapsed_ms": 97.5,
+      "elapsed_ms": 47.2,
       "error": null
     },
     {
@@ -148,12 +148,12 @@
       "name": "artifact_eval_comparison_json",
       "status": "PASS",
       "details": {
-        "val_gn_mae_cm": 7.09,
-        "test_auto_mae_cm": 6.72,
+        "val_gn_mae_cm": 7.66,
+        "test_auto_mae_cm": 5.06,
         "test_manual_n": 58,
-        "test_manual_mae_cm": 6.59
+        "test_manual_mae_cm": 6.32
       },
-      "elapsed_ms": 1.0,
+      "elapsed_ms": 1.1,
       "error": null
     },
     {
@@ -163,9 +163,9 @@
       "details": {
         "params": 505017,
         "norm_type": "gn",
-        "epoch": 27
+        "epoch": 32
       },
-      "elapsed_ms": 586.7,
+      "elapsed_ms": 118.4,
       "error": null
     },
     {
@@ -177,7 +177,7 @@
         "demo_duration_sec": 67.0,
         "demo_fps": 15.0
       },
-      "elapsed_ms": 205.7,
+      "elapsed_ms": 125.3,
       "error": null
     },
     {
@@ -191,9 +191,9 @@
         "lost_time_sec": 1.2,
         "coverage_pct": 94.0,
         "valid_points": 94,
-        "runtime_sec": 26.37
+        "runtime_sec": 30.61
       },
-      "elapsed_ms": 26394.0,
+      "elapsed_ms": 30623.4,
       "error": null
     },
     {
@@ -207,9 +207,9 @@
         "lost_time_sec": 3.2,
         "coverage_pct": 78.67,
         "valid_points": 59,
-        "runtime_sec": 17.95
+        "runtime_sec": 22.84
       },
-      "elapsed_ms": 17972.4,
+      "elapsed_ms": 22853.9,
       "error": null
     },
     {
@@ -219,13 +219,13 @@
       "details": {
         "video": "train_china.mp4",
         "duration_sec": 15.0,
-        "active_time_sec": 15.0,
-        "lost_time_sec": 0.0,
-        "coverage_pct": 100.0,
-        "valid_points": 75,
-        "runtime_sec": 24.24
+        "active_time_sec": 14.4,
+        "lost_time_sec": 0.6,
+        "coverage_pct": 96.0,
+        "valid_points": 72,
+        "runtime_sec": 21.55
       },
-      "elapsed_ms": 24250.7,
+      "elapsed_ms": 21568.1,
       "error": null
     },
     {
@@ -235,7 +235,7 @@
       "details": {
         "errors_handled_cleanly": 2
       },
-      "elapsed_ms": 15.6,
+      "elapsed_ms": 8.3,
       "error": null
     },
     {
@@ -246,7 +246,7 @@
         "exported_files_count": 19,
         "pdf_generated": true
       },
-      "elapsed_ms": 6046.3,
+      "elapsed_ms": 3104.0,
       "error": null
     }
   ]

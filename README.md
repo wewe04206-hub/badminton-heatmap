@@ -4,13 +4,13 @@ Bài tập cuối kỳ môn **Nhập môn Trí Tuệ Nhân Tạo** — Trường
 
 Hệ thống sử dụng kiến trúc nhận diện hai giai đoạn (**Two-Stage Detection**) để tạo bản đồ nhiệt vùng hoạt động của **1 vận động viên ở sân gần** (`Y: 6.70–13.40 m`) trong 10 phút thi đấu. Không sử dụng MediaPipe, OpenPose, YOLO hay trọng số pretrained.
 
-- **Giai đoạn 1 (Phát hiện toàn bộ VĐV):** Trừ nền trung vị theo thời gian trong không gian màu Lab ROI kết hợp khử bóng đổ, lọc đa giác nửa sân gần và thành phần liên thông để xác định bounding box toàn thân VĐV.
+- **Giai đoạn 1 (Phát hiện toàn bộ VĐV):** Trừ nền trung vị theo thời gian trong không gian màu Lab ROI kết hợp khử bóng đổ, dùng đa giác nửa sân gần làm điểm neo bàn chân và mở rộng thành phần liên thông hướng lên trên (có trần chiều cao theo phối cảnh) để xác định bounding box toàn thân VĐV.
 - **Giai đoạn 2 (Định vị điểm đặt chân):** Cắt ảnh vuông `128×128` quanh bounding box từ Giai đoạn 1 và đưa qua mạng CNN tự xây từ đầu với PyTorch (`NearFootSEResNet`, `505,017` tham số, `random init`) để dự đoán trung điểm hai bàn chân, sau đó chiếu **Homography đa đường BWF** (5/5 sân đạt `PASS`), lọc **Kalman 2D** có kiểm tra gia tốc và phân hoạch thời gian chính xác trên `[0, 600.0 s)` (`5` khoảng 2 phút).
 
 **Đánh giá tách bạch theo từng tầng:**
-- *Giai đoạn 1 (phát hiện VĐV):* `2,888/3,000` mẫu (`96.27%`) trên video 10 phút Paris (`no_player=111`, `multi_blob=1`); `396/450` mẫu (`88.0%`) trên tập frame rời 5 giải đấu.
-- *Giai đoạn 2 (định vị bàn chân trên crop VĐV):* trên `58` nhãn chấm tay hai chân (`manual_twofeet_verified`, Paris), `NearFootSEResNet` (`GroupNorm + TTA`) đạt `4.20 px` (`6.59 cm`, `PCK@20cm = 100.0%`), so với baseline đáy bbox `12.08 px` (`25.05 cm`, `PCK@20cm = 43.1%`).
-- *End-to-End (10 phút Paris):* `2,869/3,000` điểm hoạt động (`95.63%`, gồm `2,587` điểm tiếp xúc sàn đưa vào heatmap), `active + lost = 600.0 s`; tốc độ xử lý CPU `134.96 ms/frame` (`7.41 FPS`).
+- *Giai đoạn 1 (phát hiện VĐV):* `2,888/3,000` mẫu (`96.27%`) trên video 10 phút Paris (`no_player=110`, `multi_blob=2`); `402/450` mẫu (`89.3%`) trên tập frame rời 5 giải đấu (`train=253`, `val=85`, `test=64`).
+- *Giai đoạn 2 (định vị bàn chân trên crop VĐV):* trên `58` nhãn chấm tay hai chân (`manual_twofeet_verified`, Paris), `NearFootSEResNet` (`GroupNorm + TTA`) đạt `3.67 px` (`6.32 cm`, `PCK@10cm = 79.3%`, `PCK@20cm = 94.8%`), so với baseline đáy bbox `13.97 px` (`25.87 cm`, `PCK@10cm = 1.7%`, `PCK@20cm = 39.7%`).
+- *End-to-End (10 phút Paris):* `2,863/3,000` điểm hoạt động (`95.43%`, gồm `2,596` điểm tiếp xúc sàn đưa vào heatmap), `active + lost = 600.0 s`; tốc độ xử lý CPU `200.23 ms/frame` (`4.99 FPS`, RAM đỉnh `411.8 MB`).
 
 - **Giảng viên hướng dẫn:** Thầy Bùi Hà Đức
 - **Thành viên nhóm:** Huỳnh Hoàng Tuyên (`25134115`), Nguyễn Phước Vinh (`25134120`), Nguyễn Thanh Trường (`25134114`), Phạm Minh Trí (`25134112`)
@@ -44,5 +44,5 @@ python tests/run_all_tests.py
 ```
 
 - Không ghi cứng đường dẫn máy cá nhân; hỗ trợ biến môi trường `BADMINTON_WORK_DIR` (dữ liệu thô) và `BADMINTON_VIDEO_DIR` (thư mục video khi chạy E2E trên máy khác).
-- Tự động dùng `CUDA` nếu có GPU, ngược lại chạy `CPU` (thực nghiệm trên Intel x86 CPU / PyTorch `2.16.0+cpu`, 10 phút video mất ~7,5 phút).
+- Tự động dùng `CUDA` nếu có GPU, ngược lại chạy `CPU` (thực nghiệm trên Intel x86 CPU / PyTorch `2.16.0+cpu`, 10 phút video mất ~11,9 phút).
 - Huấn luyện lại trên Google Colab GPU T4: [notebooks/train_near_foot_cnn_colab.ipynb](notebooks/train_near_foot_cnn_colab.ipynb).

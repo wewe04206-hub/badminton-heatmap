@@ -31,6 +31,7 @@ from court_homography import (
 )
 
 CROP_SIZE = 128
+CROP_MARGIN_SCALE = 1.24
 
 
 def is_camera_cut(frame_bgr: np.ndarray, bg_bgr: np.ndarray, near_poly_px: np.ndarray, diff_thresh: float = 42.0) -> bool:
@@ -143,6 +144,119 @@ def find_near_player_blob(
     return (x, y, bw, bh), "ok"
 
 
+def expand_full_body_player(
+    frame_bgr: np.ndarray,
+    bg_bgr: np.ndarray,
+    near_mask: np.ndarray,
+    seed_bbox: tuple[int, int, int, int],
+    h_inv: np.ndarray,
+) -> tuple[tuple[int, int, int, int], np.ndarray]:
+    """Mo rong vung tien canh VDV san gan tu hat giong nua duoi len toan than (dau den chan).
+
+    Van dung da giac nua san gan lam diem neo ban chan de tranh bat nham VDV san xa,
+    sau do noi lien cum tien canh len phia tren duong luoi trong hanh lang chieu cao phoi canh.
+    """
+    h_img, w_img = frame_bgr.shape[:2]
+    sx, sy, sw, sh = seed_bbox
+    y_bot = sy + sh
+
+    y_net = float(project_points(h_inv, np.array([[COURT_W * 0.5, HALF_L]], dtype=np.float32))[0][1])
+    y_back = float(project_points(h_inv, np.array([[COURT_W * 0.5, COURT_L]], dtype=np.float32))[0][1])
+    depth_frac = float(np.clip((y_bot - y_net) / max(1.0, y_back - y_net), 0.0, 1.2))
+    max_body_h = int(round((165.0 + 115.0 * depth_frac) * (h_img / 720.0)))
+
+    pad_x = max(28, int(sw * 0.45))
+    x0 = max(0, sx - pad_x)
+    x1 = min(w_img, sx + sw + pad_x)
+    y0 = max(0, y_bot - max_body_h)
+    y1 = min(h_img, y_bot + 6)
+
+    if x1 <= x0 + 4 or y1 <= y0 + 4:
+        return seed_bbox, near_mask
+
+    f_lab = cv2.cvtColor(frame_bgr[y0:y1, x0:x1], cv2.COLOR_BGR2LAB).astype(np.float32)
+    b_lab = cv2.cvtColor(bg_bgr[y0:y1, x0:x1], cv2.COLOR_BGR2LAB).astype(np.float32)
+    dl = f_lab[:, :, 0] - b_lab[:, :, 0]
+    da = f_lab[:, :, 1] - b_lab[:, :, 1]
+    db = f_lab[:, :, 2] - b_lab[:, :, 2]
+    chroma_diff = np.hypot(da, db)
+    color_dist = np.sqrt((dl * 0.85) ** 2 + da ** 2 + db ** 2)
+
+    fg = (color_dist > 22.0) | (np.abs(dl) > 34.0)
+    shadow = (dl < -4.0) & (dl > -58.0) & (chroma_diff < 11.5)
+    roi_mask = (fg & (~shadow)).astype(np.uint8) * 255
+    # Giup noi lien vung chan/than bi cat boi mep da giac san gan
+    roi_mask = cv2.bitwise_or(roi_mask, near_mask[y0:y1, x0:x1])
+    roi_mask = cv2.morphologyEx(roi_mask, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+    roi_mask = cv2.morphologyEx(roi_mask, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (5, 9)))
+
+    seed_roi = np.zeros_like(roi_mask)
+    sy_l, sx_l = max(0, sy - y0), max(0, sx - x0)
+    ey_l, ex_l = min(roi_mask.shape[0], sy + sh - y0), min(roi_mask.shape[1], sx + sw - x0)
+    seed_roi[sy_l:ey_l, sx_l:ex_l] = near_mask[y0 + sy_l:y0 + ey_l, x0 + sx_l:x0 + ex_l]
+
+    num_labels, labels, stats, centroids = cv2.connectedComponentsWithStats(roi_mask, connectivity=8)
+    if num_labels <= 1:
+        return seed_bbox, near_mask
+
+    best_lbl = 0
+    best_overlap = 0
+    for lbl in range(1, num_labels):
+        ov = int(np.count_nonzero((labels == lbl) & (seed_roi > 0)))
+        if ov > best_overlap:
+            best_overlap = ov
+            best_lbl = lbl
+
+    if best_lbl == 0:
+        return seed_bbox, near_mask
+
+    keep = (labels == best_lbl).astype(np.uint8)
+    # Gop phan dau/mu bi tach nhe phia tren than nguoi (khoang ho <= 16 px, trung tam ngang hop ly)
+    body_top = int(stats[best_lbl, cv2.CC_STAT_TOP])
+    for lbl in range(1, num_labels):
+        if lbl == best_lbl:
+            continue
+        area = int(stats[lbl, cv2.CC_STAT_AREA])
+        if area < 45 or area > 4500:
+            continue
+        l_top = int(stats[lbl, cv2.CC_STAT_TOP])
+        l_bot = l_top + int(stats[lbl, cv2.CC_STAT_HEIGHT])
+        cx_g = x0 + float(centroids[lbl][0])
+        if (body_top - 16) <= l_bot <= (body_top + 10) and (sx - 12) <= cx_g <= (sx + sw + 12):
+            keep[labels == lbl] = 1
+            body_top = min(body_top, l_top)
+
+    # Chong lan ngang sang doi thu / trong tai o phia tren hat giong
+    ys_k, xs_k = np.nonzero(keep)
+    if ys_k.size == 0:
+        return seed_bbox, near_mask
+    upper_mask = ys_k < max(0, sy - y0)
+    if np.any(upper_mask):
+        u_w = int(xs_k[upper_mask].max() - xs_k[upper_mask].min() + 1)
+        if u_w > max(int(sw * 1.85), 195):
+            lim_l = max(0, sx - 28 - x0)
+            lim_r = min(keep.shape[1], sx + sw + 28 - x0)
+            cut_y = max(0, sy - y0)
+            keep[:cut_y, :lim_l] = 0
+            keep[:cut_y, lim_r:] = 0
+
+    ys_f, xs_f = np.nonzero(keep)
+    if ys_f.size == 0:
+        return seed_bbox, near_mask
+
+    fx = max(0, min(sx, x0 + int(xs_f.min())))
+    fy = max(0, min(sy, y0 + int(ys_f.min())))
+    fx2 = min(w_img, max(sx + sw, x0 + int(xs_f.max()) + 1))
+    fy2 = min(h_img, max(sy + sh, y0 + int(ys_f.max()) + 1))
+    if fy2 - fy > max_body_h:
+        fy = max(0, fy2 - max_body_h)
+        keep[:max(0, fy - y0), :] = 0
+
+    full_mask = np.zeros((h_img, w_img), dtype=np.uint8)
+    full_mask[y0:y1, x0:x1] = keep * 255
+    return (int(fx), int(fy), int(fx2 - fx), int(fy2 - fy)), full_mask
+
+
 def _foot_bottom(xf: np.ndarray, yf: np.ndarray) -> tuple[float, float]:
     """Lay tam cua 15% pixel thap nhat cua mot cum ban chan."""
     y_cut = np.percentile(yf, 85)
@@ -151,7 +265,7 @@ def _foot_bottom(xf: np.ndarray, yf: np.ndarray) -> tuple[float, float]:
 
 
 def estimate_contact_point(mask: np.ndarray, bbox: tuple[int, int, int, int]) -> tuple[float, float]:
-    """Uoc luong trung diem giua hai ban chan tu 42% phan duoi mat na tien canh.
+    """Uoc luong trung diem giua hai ban chan tu 28% phan duoi bbox toan than VDV.
 
     Tach nua trai / nua phai theo chieu ngang quanh trung tam vung chan, lay 15% day
     cua tung ben roi ghep:
@@ -159,9 +273,13 @@ def estimate_contact_point(mask: np.ndarray, bbox: tuple[int, int, int, int]) ->
         - Y: thien 68% ve chan thap hon (dang tru san / gan camera hon)
     """
     x, y, bw, bh = bbox
-    y_start = max(0, int(bh * 0.58))
+    y_start = max(0, int(bh * 0.72))
     foot_band = mask[y + y_start:y + bh, x:x + bw]
     ys, xs = np.nonzero(foot_band)
+    if len(xs) < 10:
+        y_start = max(0, int(bh * 0.58))
+        foot_band = mask[y + y_start:y + bh, x:x + bw]
+        ys, xs = np.nonzero(foot_band)
     if len(xs) < 10:
         return float(x + bw * 0.5), float(y + bh - 1.0)
 
@@ -283,22 +401,23 @@ def main() -> None:
                 rejects["camera_cut"] += 1
                 continue
             mask = extract_foreground_mask(frame, bg, near_poly_px)
-            bbox, reason = find_near_player_blob(mask, cfg["H"])
-            if bbox is None:
+            seed_bbox, reason = find_near_player_blob(mask, cfg["H"])
+            if seed_bbox is None:
                 rejects[reason] = rejects.get(reason, 0) + 1
                 continue
 
+            bbox, full_mask = expand_full_body_player(frame, bg, mask, seed_bbox, cfg["H_inv"])
             x, y, bw, bh = bbox
-            foot_x, foot_y = estimate_contact_point(mask, bbox)
+            foot_x, foot_y = estimate_contact_point(full_mask, bbox)
             base_x, base_y = float(x + bw * 0.5), float(y + bh - 1.0)
 
-            side = float(max(bw, bh) * 1.48)
+            side = float(max(bw, bh) * CROP_MARGIN_SCALE)
             cx = float(x + bw * 0.5)
             cy = float(y + bh * 0.52)
 
             rgb_crop, (x0, y0, scale) = crop_square_with_pad(frame, cx, cy, side, CROP_SIZE)
             bg_crop, _ = crop_square_with_pad(bg, cx, cy, side, CROP_SIZE)
-            mask_crop, _ = crop_square_with_pad(mask, cx, cy, side, CROP_SIZE)
+            mask_crop, _ = crop_square_with_pad(full_mask, cx, cy, side, CROP_SIZE)
 
             stem = f"{clip}_{sample_id:05d}"
             rgb_path = out_split_dir / f"{stem}_rgb.jpg"
