@@ -8,7 +8,7 @@
     "fail": 0,
     "skip": 0
   },
-  "total_elapsed_sec": 50.09,
+  "total_elapsed_sec": 39.87,
   "environment": {
     "platform": "Windows-11-10.0.26300-SP0",
     "processor": "Intel64 Family 6 Model 142 Stepping 11, GenuineIntel",
@@ -47,7 +47,7 @@
           "bins": 5
         }
       },
-      "elapsed_ms": 90.9,
+      "elapsed_ms": 51.8,
       "error": null
     },
     {
@@ -59,7 +59,7 @@
         "lost_sec": 7.7,
         "span_sec": 10.0
       },
-      "elapsed_ms": 0.6,
+      "elapsed_ms": 0.4,
       "error": null
     },
     {
@@ -71,7 +71,7 @@
         "accel_rejected_mps2": 48.88,
         "recovered_after_3_rejects": true
       },
-      "elapsed_ms": 7.8,
+      "elapsed_ms": 1.1,
       "error": null
     },
     {
@@ -84,7 +84,7 @@
         "sharp_turn_skipped": 1,
         "cam_shift_skipped": true
       },
-      "elapsed_ms": 0.2,
+      "elapsed_ms": 0.1,
       "error": null
     },
     {
@@ -99,7 +99,7 @@
         "active_time_sec": 2.8,
         "lost_time_sec": 0.2
       },
-      "elapsed_ms": 1.7,
+      "elapsed_ms": 0.9,
       "error": null
     },
     {
@@ -117,7 +117,7 @@
           "detected": true
         }
       },
-      "elapsed_ms": 192.8,
+      "elapsed_ms": 95.2,
       "error": null
     },
     {
@@ -128,7 +128,7 @@
         "mask_fg_pixels": 7377,
         "hardcoded_paths": 0
       },
-      "elapsed_ms": 173.4,
+      "elapsed_ms": 81.2,
       "error": null
     },
     {
@@ -140,7 +140,7 @@
         "missing_video_require_e2e": "FAIL",
         "headless_gui_fallback": "SKIP"
       },
-      "elapsed_ms": 1132.6,
+      "elapsed_ms": 744.6,
       "error": null
     },
     {
@@ -155,7 +155,7 @@
         "floor_heatmap_time_sec": 519.2,
         "intervals_count": 5
       },
-      "elapsed_ms": 64.9,
+      "elapsed_ms": 27.8,
       "error": null
     },
     {
@@ -168,7 +168,7 @@
         "test_manual_n": 58,
         "test_manual_mae_cm": 6.32
       },
-      "elapsed_ms": 1.6,
+      "elapsed_ms": 0.8,
       "error": null
     },
     {
@@ -180,7 +180,7 @@
         "norm_type": "gn",
         "epoch": 32
       },
-      "elapsed_ms": 298.0,
+      "elapsed_ms": 49.9,
       "error": null
     },
     {
@@ -189,10 +189,10 @@
       "status": "PASS",
       "details": {
         "images_checked": 8,
-        "demo_duration_sec": 62.0,
+        "demo_duration_sec": 95.0,
         "demo_fps": 15.0
       },
-      "elapsed_ms": 155.3,
+      "elapsed_ms": 55.2,
       "error": null
     },
     {
@@ -207,9 +207,9 @@
         "lost_time_sec": 1.2,
         "coverage_pct": 94.0,
         "valid_points": 94,
-        "runtime_sec": 18.97
+        "runtime_sec": 15.59
       },
-      "elapsed_ms": 18983.0,
+      "elapsed_ms": 15597.9,
       "error": null
     },
     {
@@ -224,9 +224,9 @@
         "lost_time_sec": 3.2,
         "coverage_pct": 78.67,
         "valid_points": 59,
-        "runtime_sec": 13.43
+        "runtime_sec": 10.49
       },
-      "elapsed_ms": 13442.4,
+      "elapsed_ms": 10491.8,
       "error": null
     },
     {
@@ -241,9 +241,9 @@
         "lost_time_sec": 0.6,
         "coverage_pct": 96.0,
         "valid_points": 72,
-        "runtime_sec": 14.23
+        "runtime_sec": 11.55
       },
-      "elapsed_ms": 14233.4,
+      "elapsed_ms": 11556.6,
       "error": null
     },
     {
@@ -253,7 +253,7 @@
       "details": {
         "errors_handled_cleanly": 2
       },
-      "elapsed_ms": 4.5,
+      "elapsed_ms": 3.8,
       "error": null
     },
     {
@@ -265,7 +265,7 @@
         "pdf_generated": true,
         "display_mode": "tkinter_withdrawn"
       },
-      "elapsed_ms": 1303.3,
+      "elapsed_ms": 1105.8,
       "error": null
     }
   ]

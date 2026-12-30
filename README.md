@@ -35,7 +35,7 @@ Quy trình xử lý gồm bốn bước:
 ## Tài liệu và kết quả trong kho mã nguồn
 
 - **Báo cáo PDF (đen trắng, 8 trang):** [docs/Bao_Cao_Heatmap_Cau_Long.pdf](docs/Bao_Cao_Heatmap_Cau_Long.pdf) ([bản Word](docs/Bao_Cao_Heatmap_Cau_Long.docx))
-- **Video demo (62 giây):** [outputs/demo_near_court.mp4](outputs/demo_near_court.mp4)
+- **Video demo (95 giây):** [outputs/demo_near_court.mp4](outputs/demo_near_court.mp4)
 - **Trọng số mô hình:** [models/near_foot_cnn.pt](models/near_foot_cnn.pt) (~2 MB)
 - **Kết quả kiểm thử:** [outputs/scenario_tests/test_report.json](outputs/scenario_tests/test_report.json)
 - **Biểu đồ phân tích:** [Heatmap và lưới 3×3](outputs/near_heatmap_panel.png) | [5 khoảng 2 phút](outputs/near_heatmap_2min_intervals.png) | [Bản đồ quỹ đạo](outputs/near_trajectory_map.png) | [Đường cong huấn luyện](outputs/training_curves.png) | [Kiểm duyệt trực quan 48 khung](outputs/stage1_visual_audit_grid.jpg) | [Thí nghiệm CROP_MARGIN_SCALE](outputs/crop_margin_ablation.png) | [So sánh pipeline cũ và mới](outputs/pipeline_old_vs_new_comparison.png)

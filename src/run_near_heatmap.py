@@ -655,32 +655,6 @@ def _draw_minimap_array(xs_so_far: list[float], ys_so_far: list[float], w: int =
     return canvas
 
 
-def _make_slide(size: tuple[int, int], title: str, lines: list[str], image_path: Path | None = None) -> np.ndarray:
-    w, h = size
-    pil = Image.new("RGB", (w, h), (15, 23, 42))
-    draw = ImageDraw.Draw(pil)
-
-    if image_path and image_path.exists():
-        draw.text((48, 66), title, font=_fit_font(draw, title, True, 34, 460), fill=(56, 189, 248))
-        draw.line([(48, 122), (460, 122)], fill=(56, 189, 248), width=3)
-        f_b = _load_font(False, 21)
-        yy = 152
-        for ln in lines:
-            draw.text((48, yy), ln, font=f_b, fill=(226, 232, 240))
-            yy += 40
-        img = Image.open(image_path).convert("RGB")
-        img.thumbnail((720, 560), Image.Resampling.LANCZOS)
-        pil.paste(img, (520 + (720 - img.width) // 2, (h - img.height) // 2))
-    else:
-        draw.text((w // 2, 195), title, font=_fit_font(draw, title, True, 44, w - 120), fill=(56, 189, 248), anchor="mm")
-        draw.line([(w // 2 - 220, 238), (w // 2 + 220, 238)], fill=(250, 204, 21), width=3)
-        yy = 290
-        for ln in lines:
-            draw.text((w // 2, yy), ln, font=_fit_font(draw, ln, False, 26, w - 160), fill=(226, 232, 240), anchor="mm")
-            yy += 52
-    return cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
-
-
 def render_demo_video(
     video_path: Path,
     timeline: list[dict],
@@ -688,7 +662,7 @@ def render_demo_video(
     summary: dict,
     out_mp4: Path,
     demo_start_sec: float = 12.0,
-    demo_clip_sec: float = 55.0,
+    demo_clip_sec: float = 95.0,
 ) -> None:
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     tmp_raw = out_mp4.with_suffix(".tmp_raw.mp4")
@@ -764,22 +738,6 @@ def render_demo_video(
     finally:
         cap.release()
 
-    outro = _make_slide(
-        (w, h),
-        "Tổng kết 10 phút",
-        [
-            f"• Hoạt động: {summary['active_time_sec']:.1f}s + Mất dấu: {summary['lost_time_sec']:.1f}s = {summary['analyzed_span_sec']:.1f}s",
-            f"• Tiếp đất: {summary.get('ground_contact_time_sec', 0):.1f}s | Nội suy: {summary.get('interpolated_time_sec', 0):.1f}s",
-            f"• Bật nhảy (tách riêng): {summary['airborne_count']} mẫu ({summary.get('airborne_events_count', 0)} lần)",
-            f"• Quãng đường (Kalman): {summary['total_distance_m']:.1f} m",
-            f"• Tốc độ TB / Max lọc: {summary['mean_speed_mps']:.2f} / {summary['max_speed_mps_filtered']:.2f} m/s",
-            f"• Ô chính: {summary['top_zone']['zone']} ({summary['top_zone']['pct']:.1f}%)",
-            "• GVHD: Bùi Hà Đức",
-        ],
-        image_path=heatmap_path,
-    )
-    for _ in range(int(out_fps * 7)):
-        writer.write(outro)
     writer.release()
 
     ffmpeg = find_ffmpeg()
