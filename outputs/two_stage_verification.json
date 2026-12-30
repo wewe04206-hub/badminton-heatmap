@@ -2,13 +2,142 @@
   "architecture_terminology": {
     "stage1_method": "Classical Full-body Region Detection (Lab temporal-median foreground + shadow suppression + near-court foot anchor + perspective-bounded connected-component expansion)",
     "is_ai_fullbody_detector": false,
-    "stage2_method": "NearFootSEResNet (PyTorch from scratch, 0% pretrained, 5-channel Lab-diff + mask + coord_y, GroupNorm + SE + SpatialSoftArgmax2d)"
+    "stage2_method": "NearFootSEResNet (PyTorch, 5-channel Lab-diff + mask + coord_y, GroupNorm + SE + SpatialSoftArgmax2d)"
   },
   "human_ground_truth_evaluation": {
     "status": "PENDING_HUMAN_GT",
     "human_labeled_frames": 0,
     "total_manifest_frames": 48,
     "note": "Manifest da san sang nhung chua co ban ghi human_gt. Khong tu tao nhan Ground Truth gia."
+  },
+  "human_visual_audit_48": {
+    "status": "COMPLETED_VISUAL_AUDIT",
+    "methodology_note": "Kiem duyet truc quan cap khung hinh (frame-level human visual audit) tren 48 khung phan tang bang cong cu src/audit_visual_gui.py; phan biet ro voi gan nhan BBox blind tinh IoU theo pixel.",
+    "total_frames": 48,
+    "reviewed_frames": 48,
+    "overall_pass_count": 47,
+    "overall_pass_rate_pct": 97.92,
+    "verdict_counts": {
+      "pass": 47,
+      "head_clipped": 0,
+      "foot_clipped": 0,
+      "other_player_or_excess_bg": 0,
+      "miss_or_false_positive": 1,
+      "foot_point_off": 0
+    },
+    "frame_level_detection_metrics": {
+      "tp": 44,
+      "fp": 0,
+      "fn": 1,
+      "tn": 3,
+      "precision_pct": 100.0,
+      "recall_pct": 97.78,
+      "f1_pct": 98.88,
+      "miss_rate_pct": 2.22
+    },
+    "visual_quality_on_detected_frames": {
+      "detected_frames": 44,
+      "full_pass_count": 44,
+      "full_pass_rate_pct": 100.0,
+      "head_clipped_count": 0,
+      "head_clipped_rate_pct": 0.0,
+      "foot_clipped_count": 0,
+      "foot_clipped_rate_pct": 0.0,
+      "other_player_or_excess_bg_count": 0,
+      "other_player_or_excess_bg_rate_pct": 0.0,
+      "foot_point_off_count": 0,
+      "foot_point_off_rate_pct": 0.0
+    },
+    "by_sample_bucket": {
+      "standing": {
+        "total": 8,
+        "pass": 8,
+        "miss_or_false_positive": 0,
+        "other_issues": 0,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "pass_rate_pct": 100.0
+      },
+      "airborne": {
+        "total": 8,
+        "pass": 8,
+        "miss_or_false_positive": 0,
+        "other_issues": 0,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "pass_rate_pct": 100.0
+      },
+      "occluded": {
+        "total": 5,
+        "pass": 5,
+        "miss_or_false_positive": 0,
+        "other_issues": 0,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "pass_rate_pct": 100.0
+      },
+      "negative": {
+        "total": 5,
+        "pass": 4,
+        "miss_or_false_positive": 1,
+        "other_issues": 0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "tn": 3,
+        "pass_rate_pct": 80.0
+      },
+      "fast_motion": {
+        "total": 7,
+        "pass": 7,
+        "miss_or_false_positive": 0,
+        "other_issues": 0,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "pass_rate_pct": 100.0
+      },
+      "wide_lunge": {
+        "total": 8,
+        "pass": 8,
+        "miss_or_false_positive": 0,
+        "other_issues": 0,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "pass_rate_pct": 100.0
+      },
+      "direction_change": {
+        "total": 7,
+        "pass": 7,
+        "miss_or_false_positive": 0,
+        "other_issues": 0,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "pass_rate_pct": 100.0
+      }
+    },
+    "flagged_frames": [
+      {
+        "eval_id": "paris_eval_029",
+        "time_sec": 293.2,
+        "sample_bucket": "negative",
+        "pred_detected": false,
+        "pred_reason": "no_player",
+        "verdict": "miss_or_false_positive"
+      }
+    ],
+    "contact_sheet": "outputs/stage1_visual_audit_grid.jpg"
   },
   "crop_margin_scale_experiment": {
     "selected_margin_scale": 1.24,

@@ -1101,6 +1101,222 @@ def _isolated_60s_bench_subprocess(
     raise RuntimeError(f"Khong doc duoc JSON benchmark 60s: {raw[-300:]}")
 
 
+def _save_visual_audit_grid(records: list[dict], out_path: Path) -> None:
+    """Tao anh luoi 12 mau dai dien tu 48 khung hinh kiem duyet truc quan (bao gom ca mau miss)."""
+    if not records:
+        return
+    # Chon toi da 12 mau can doi qua ca 7 nhom tu the, uu tien dua mau loi/bo sot vao de minh bach
+    chosen: list[dict] = []
+    used_ids: set[str] = set()
+
+    def _pick(pool: list[dict], limit: int) -> None:
+        n_add = 0
+        for rec in pool:
+            eid = rec["eval_id"]
+            if eid in used_ids:
+                continue
+            p_img = Path(rec.get("preview_img", ""))
+            if not p_img.exists():
+                p_img = Path(rec.get("src_frame", ""))
+            if not p_img.exists():
+                continue
+            chosen.append(rec)
+            used_ids.add(eid)
+            n_add += 1
+            if n_add >= limit:
+                break
+
+    # 1) Dua toan bo mau co loi (neu co, toi da 2)
+    flagged = [r for r in records if r.get("verdict") and r.get("verdict") != "pass"]
+    _pick(flagged, 2)
+    # 2) Chon dai dien deu cac nhom
+    bucket_quotas = [
+        ("standing", 2),
+        ("wide_lunge", 2),
+        ("airborne", 2),
+        ("fast_motion", 2),
+        ("direction_change", 1),
+        ("occluded", 1),
+        ("negative", 2),
+    ]
+    for bname, quota in bucket_quotas:
+        sub = [r for r in records if r.get("sample_bucket") == bname]
+        # Uu tien mau chua duoc chon trong nhom
+        already = sum(1 for c in chosen if c.get("sample_bucket") == bname)
+        need = max(0, quota - already)
+        if need > 0:
+            _pick(sub, need)
+    if len(chosen) < 12:
+        _pick(records, 12 - len(chosen))
+    chosen = sorted(chosen[:12], key=lambda x: x["eval_id"])
+
+    cols = 4
+    rows = (len(chosen) + cols - 1) // cols
+    tw, th = 320, 180
+    canvas = np.full((rows * th, cols * tw, 3), 24, dtype=np.uint8)
+    for idx, rec in enumerate(chosen):
+        r, c = divmod(idx, cols)
+        p_img = Path(rec.get("preview_img", ""))
+        if not p_img.exists():
+            p_img = Path(rec.get("src_frame", ""))
+        img = read_image(p_img)
+        tile = cv2.resize(img, (tw, th), interpolation=cv2.INTER_AREA)
+        v_str = rec.get("verdict", "")
+        is_ok = v_str == "pass"
+        det = rec.get("pred_detected") == "1"
+        if is_ok and det:
+            badge = "TP/PASS"
+            bg_col = (24, 92, 46)
+        elif is_ok and not det:
+            badge = "TN/PASS"
+            bg_col = (35, 75, 115)
+        elif (not is_ok) and (not det):
+            badge = "FN/MISS"
+            bg_col = (32, 32, 175)
+        else:
+            badge = v_str.upper()[:10]
+            bg_col = (25, 95, 185)
+        cv2.rectangle(tile, (0, 0), (tw, 22), (18, 22, 28), -1)
+        cv2.rectangle(tile, (tw - 72, 0), (tw, 22), bg_col, -1)
+        lbl = f"{rec['eval_id'][-3:]} [{rec['sample_bucket']}] t={rec['time_sec']}s"
+        cv2.putText(tile, lbl[:30], (5, 15), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (245, 245, 245), 1, cv2.LINE_AA)
+        cv2.putText(tile, badge, (tw - 67, 15), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (255, 255, 255), 1, cv2.LINE_AA)
+        canvas[r * th:(r + 1) * th, c * tw:(c + 1) * tw] = tile
+
+    save_image(out_path, canvas)
+
+
+def summarize_human_visual_audit(audit_json_path: Path, grid_out_path: Path) -> dict:
+    """Tong hop ket qua kiem duyet truc quan thu cong 48 khung hinh (khong tinh IoU pixel)."""
+    if not audit_json_path.exists():
+        return {
+            "status": "PENDING_VISUAL_AUDIT",
+            "reviewed_frames": 0,
+            "total_frames": 0,
+            "note": "Chua co tep human_visual_audit_48.json. Chay src/audit_visual_gui.py de duyet truc quan.",
+        }
+
+    raw = json.loads(audit_json_path.read_text(encoding="utf-8"))
+    records = raw.get("records", [])
+    reviewed = [r for r in records if r.get("verdict")]
+    if not reviewed:
+        return {
+            "status": "PENDING_VISUAL_AUDIT",
+            "reviewed_frames": 0,
+            "total_frames": len(records),
+            "note": "Chua co khung hinh nao duoc duyet trong human_visual_audit_48.json.",
+        }
+
+    verdict_keys = (
+        "pass",
+        "head_clipped",
+        "foot_clipped",
+        "other_player_or_excess_bg",
+        "miss_or_false_positive",
+        "foot_point_off",
+    )
+    v_counts = {k: 0 for k in verdict_keys}
+    tp = fp = fn = tn = 0
+    det_total = 0
+    det_pass = 0
+    by_bucket: dict[str, dict] = {}
+    flagged: list[dict] = []
+
+    for r in reviewed:
+        v = str(r.get("verdict", ""))
+        v_counts[v] = v_counts.get(v, 0) + 1
+        det = str(r.get("pred_detected", "0")) == "1"
+        b = str(r.get("sample_bucket", "unknown"))
+        if b not in by_bucket:
+            by_bucket[b] = {"total": 0, "pass": 0, "miss_or_false_positive": 0, "other_issues": 0, "tp": 0, "fp": 0, "fn": 0, "tn": 0}
+        by_bucket[b]["total"] += 1
+        if v == "pass":
+            by_bucket[b]["pass"] += 1
+        elif v == "miss_or_false_positive":
+            by_bucket[b]["miss_or_false_positive"] += 1
+        else:
+            by_bucket[b]["other_issues"] += 1
+
+        if det:
+            det_total += 1
+            if v == "miss_or_false_positive":
+                fp += 1
+                by_bucket[b]["fp"] += 1
+            else:
+                tp += 1
+                by_bucket[b]["tp"] += 1
+                if v == "pass":
+                    det_pass += 1
+        else:
+            if v == "miss_or_false_positive":
+                fn += 1
+                by_bucket[b]["fn"] += 1
+            else:
+                tn += 1
+                by_bucket[b]["tn"] += 1
+
+        if v != "pass":
+            flagged.append({
+                "eval_id": r["eval_id"],
+                "time_sec": float(r["time_sec"]),
+                "sample_bucket": b,
+                "pred_detected": det,
+                "pred_reason": r.get("pred_reason", ""),
+                "verdict": v,
+            })
+
+    for b, st in by_bucket.items():
+        st["pass_rate_pct"] = round(st["pass"] / max(1, st["total"]) * 100.0, 2)
+
+    prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+    rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+    f1 = (2.0 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0
+    miss_rate = fn / (tp + fn) if (tp + fn) > 0 else 0.0
+
+    _save_visual_audit_grid(reviewed, grid_out_path)
+
+    n_rev = len(reviewed)
+    d_den = max(1, det_total)
+    return {
+        "status": "COMPLETED_VISUAL_AUDIT",
+        "methodology_note": (
+            "Kiem duyet truc quan cap khung hinh (frame-level human visual audit) tren 48 khung phan tang "
+            "bang cong cu src/audit_visual_gui.py; phan biet ro voi gan nhan BBox blind tinh IoU theo pixel."
+        ),
+        "total_frames": len(records),
+        "reviewed_frames": n_rev,
+        "overall_pass_count": v_counts["pass"],
+        "overall_pass_rate_pct": round(v_counts["pass"] / n_rev * 100.0, 2),
+        "verdict_counts": v_counts,
+        "frame_level_detection_metrics": {
+            "tp": tp,
+            "fp": fp,
+            "fn": fn,
+            "tn": tn,
+            "precision_pct": round(prec * 100.0, 2),
+            "recall_pct": round(rec * 100.0, 2),
+            "f1_pct": round(f1 * 100.0, 2),
+            "miss_rate_pct": round(miss_rate * 100.0, 2),
+        },
+        "visual_quality_on_detected_frames": {
+            "detected_frames": det_total,
+            "full_pass_count": det_pass,
+            "full_pass_rate_pct": round(det_pass / d_den * 100.0, 2),
+            "head_clipped_count": v_counts["head_clipped"],
+            "head_clipped_rate_pct": round(v_counts["head_clipped"] / d_den * 100.0, 2),
+            "foot_clipped_count": v_counts["foot_clipped"],
+            "foot_clipped_rate_pct": round(v_counts["foot_clipped"] / d_den * 100.0, 2),
+            "other_player_or_excess_bg_count": v_counts["other_player_or_excess_bg"],
+            "other_player_or_excess_bg_rate_pct": round(v_counts["other_player_or_excess_bg"] / d_den * 100.0, 2),
+            "foot_point_off_count": v_counts["foot_point_off"],
+            "foot_point_off_rate_pct": round(v_counts["foot_point_off"] / d_den * 100.0, 2),
+        },
+        "by_sample_bucket": by_bucket,
+        "flagged_frames": flagged,
+        "contact_sheet": _portable_rel(grid_out_path, get_default_paths()["root"]),
+    }
+
+
 def main() -> None:
     defaults = get_default_paths()
     parser = argparse.ArgumentParser(description="Kiem chung toan dien kien truc Two-Stage Detection.")
@@ -1108,6 +1324,7 @@ def main() -> None:
     parser.add_argument("--old-model", type=Path, default=defaults["work"] / "models_archive" / "near_foot_cnn_halfbody.pt")
     parser.add_argument("--new-model", type=Path, default=defaults["default_model"])
     parser.add_argument("--gt-csv", type=Path, default=defaults["work"] / "eval_gt" / "stage1_2_gt.csv")
+    parser.add_argument("--visual-audit-json", type=Path, default=defaults["work"] / "eval_gt" / "human_visual_audit_48.json")
     parser.add_argument("--duration-sec", type=float, default=600.0)
     parser.add_argument("--sample-fps", type=float, default=5.0)
     parser.add_argument("--skip-10min-video", action="store_true", help="Chi chay danh gia tren GT + margin + frame roi (nhanh).")
@@ -1159,7 +1376,7 @@ def main() -> None:
         defaults["outputs"] / "crop_margin_ablation.png",
     )
 
-    print("[3/4] Danh gia tren Ground Truth doc lap (neu da co nhan human_gt)...")
+    print("[3/4] Danh gia tren Ground Truth doc lap va kiem duyet truc quan 48 khung hinh...")
     human_gt_eval = evaluate_on_human_blind_gt(
         args.gt_csv,
         bg_paris,
@@ -1168,6 +1385,10 @@ def main() -> None:
         model_new,
         device,
         defaults["outputs"] / "stage1_gt_vs_pred.jpg",
+    )
+    visual_audit_eval = summarize_human_visual_audit(
+        args.visual_audit_json,
+        defaults["outputs"] / "stage1_visual_audit_grid.jpg",
     )
     frame_loc_cmp = compare_old_vs_new_on_same_paris_frames(
         defaults["work"], cfg_paris, bg_paris, model_old, model_new, device
@@ -1299,6 +1520,7 @@ def main() -> None:
             "stage2_method": "NearFootSEResNet (PyTorch, 5-channel Lab-diff + mask + coord_y, GroupNorm + SE + SpatialSoftArgmax2d)",
         },
         "human_ground_truth_evaluation": human_gt_eval,
+        "human_visual_audit_48": visual_audit_eval,
         "crop_margin_scale_experiment": margin_exp,
         "stage2_existing_label_audit": label_audit,
         "same_frames_old_vs_new_localization": frame_loc_cmp,
