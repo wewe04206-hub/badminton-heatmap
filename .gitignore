@@ -12,3 +12,4 @@ near_dataset/
 dataset/
 *.mp4
 !outputs/demo_near_court.mp4
+docs/
